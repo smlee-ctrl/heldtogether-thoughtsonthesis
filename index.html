@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Held Together — Thoughts on Thesis</title>
+    <meta name="description" content="Open the lab folder and read Held Together, a stab-stitched thesis book by SeungMin Lee." />
+    <link rel="preload" as="image" href="/pages/page-00.jpg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="app" class="is-closed" aria-label="Held Together binder">
+      <h1 class="sr-only">Held Together — Thoughts on Thesis</h1>
+
+      <div class="viewport">
+        <div class="stage" id="stage">
+          <!-- Right panel of the open folder (static base) -->
+          <svg class="folder-base" viewBox="0 0 1803 1294" aria-hidden="true">
+            <path class="kraft" d="M1801.41,891.29l.14-52.350c.15-56.08.18-55.36-2.37-61.77-3.17-7.960-5.08-9.990-16.51-17.6-4.76-3.170-11.3-7.620-14.530-9.890-3.230-2.270-9.090-6.230-13.030-8.810-28.520-18.650-29.770-19.650-32.370-26.020l-1.080-2.630-.25-316.790c-.23-287.280-.32-317.010-1.020-319.240-3.080-9.730-9.810-19.120-16.100-22.470-1.480-.79-8.520-4.840-15.650-9.020-20.570-12.030-21.040-12.300-21.790-12.300-.88,0-1.100,1231.130-.22,1231.680.27.17,1.100-.11,1.830-.63.74-.51,4.200-2.440,7.690-4.280,3.490-1.840,8.340-4.600,10.760-6.120s7.830-4.690,12-7.040c15.500-8.700,21.340-17.810,22.490-35.020.83-12.430.26-11.810,27.170-29.680,6.190-4.110,13.560-9.040,16.390-10.950,2.830-1.910,8.550-5.720,12.720-8.470,11.860-7.810,17.440-12.380,20.440-17.830,1.880-3.410,2.420-6.400,2.760-8.030,3.980-19.100.67-99.880.3-108.750.08-45.340.15-90.680.23-136.020Z"/>
+            <path class="kraft" d="M1650.68,4.030c-4.290-1.330-745.190-1.560-750.260-.23-9.670,2.520-17.070,10.980-18.300,20.900-.21,1.680-.32,282.890-.25,624.900l.12,621.840,1.010,3.900c2.480,9.580,10.340,16.690,20.270,18.340,2.590.43,94,.53,374.030.41l370.600-.15,3.180-1.140c8.700-3.110,14.710-9.860,16.880-18.930,1.100-4.590,1.090-1247.240,0-1251.440-2.210-8.480-9.170-15.900-17.270-18.400Z"/>
+            <path class="slot" d="M1619.27,77.46c2.360.47,15.170,7.600,14.190,11.580-.72,2.900-13.140,8.280-16.930,8.900l-215.310.17-.02-20.650h218.080Z"/>
+            <path class="slot" d="M1161.18,95.52h-202.590c-10.220,0-15.940-18.070,0-18.070h201.300l3.240,3.750-1.950,14.310Z"/>
+          </svg>
+
+          <!-- The stab-stitched book (filled by main.js) -->
+          <div class="book-wrap" id="bookWrap">
+            <div class="book-fade" id="bookFade">
+              <div class="book" id="book" aria-roledescription="book"></div>
+            </div>
+          </div>
+
+          <!-- Folder front cover: closed silhouette on the front, left panel on the back -->
+          <button class="flap" id="flap" type="button" aria-label="Open the folder">
+            <span class="flap-inner" id="flapInner">
+              <span class="face face-front">
+                <svg viewBox="0 0 921 1291" aria-hidden="true" preserveAspectRatio="none">
+                  <path class="kraft" d="M919.57,888.38l.14-52.35c.15-56.08.18-55.36-2.37-61.77-3.17-7.960-5.080-9.990-16.510-17.600-4.760-3.170-11.300-7.620-14.530-9.890-3.230-2.270-9.090-6.230-13.030-8.810-28.520-18.650-29.770-19.650-32.370-26.020l-1.080-2.630-.25-316.790c-.23-287.280-.32-317.010-1.020-319.240-3.080-9.730-9.810-19.120-16.100-22.470-1.480-.79-8.520-4.840-15.650-9.020-20.570-12.030-21.040-12.300-21.790-12.300-.88,0-1.100,1231.130-.22,1231.680.27.17,1.100-.11,1.830-.63.74-.51,4.200-2.440,7.690-4.280,3.490-1.840,8.340-4.600,10.760-6.120s7.830-4.690,12-7.040c15.500-8.700,21.340-17.810,22.490-35.020.83-12.430.26-11.810,27.170-29.680,6.190-4.110,13.560-9.040,16.390-10.950,2.830-1.910,8.550-5.720,12.720-8.470,11.860-7.810,17.440-12.380,20.440-17.830,1.880-3.410,2.420-6.400,2.760-8.030,3.980-19.100.67-99.880.3-108.750.08-45.340.15-90.680.23-136.020Z"/>
+                  <path class="kraft" d="M768.84,1.12C764.550-.21,23.650-.44,18.570.88,8.900,3.400,1.500,11.860.27,21.790.07,23.470-.05,304.670.02,646.680l.12,621.840,1.010,3.900c2.480,9.580,10.340,16.690,20.270,18.340,2.590.43,94,.53,374.030.41l370.600-.15,3.180-1.140c8.700-3.110,14.710-9.860,16.880-18.930,1.100-4.590,1.090-1247.240,0-1251.440-2.210-8.480-9.170-15.900-17.270-18.400Z"/>
+                </svg>
+                <span class="label">
+                  <span class="label-row"><span>NAME</span><b>Held Together</b></span>
+                  <span class="label-row"><span>FILE</span><b>Thoughts on Thesis</b></span>
+                  <span class="label-row"><span>VOL</span><b>01 &nbsp;·&nbsp; Fall 2026</b></span>
+                </span>
+                <img class="stamp" src="/folder/stamp.png" alt="" />
+              </span>
+              <span class="face face-back">
+                <svg viewBox="-34 0 921 1294" aria-hidden="true" preserveAspectRatio="none">
+                  <path class="kraft" d="M116.87,1.12c4.3-1.33,746.42-1.56,751.51-.24,9.68,2.52,17.1,11,18.33,20.94.21,1.69.32,283.36.25,625.93l-.12,622.87-1.01,3.91c-2.48,9.59-10.36,16.72-20.3,18.37-2.59.43-94.16.53-374.65.41l-371.22-.16-3.190-1.140c-8.710-3.120-14.740-9.880-16.910-18.960-1.100-4.590-1.090-1249.300,0-1253.510,2.210-8.490,9.190-15.930,17.300-18.430Z"/>
+                  <path class="kraft" d="M1.42,312.47l-.14,45.13c-.15,48.35-.18,47.72,2.37,53.25,3.17,6.86,5.08,8.61,16.54,15.17,4.77,2.73,11.32,6.57,14.55,8.52,4.21,2.27,8.58,4.79,13.05,7.59,7.84,4.91,14.82,9.94,20.97,14.83.07,92.44-.33,185.72-1.23,279.82-.89,92.97-2.25,185.130-4.060,276.470.38,2.070,3.690,18.460,19.230,26.560,12.390,6.460,27.730,5.130,39.530-3.370C131.61,241.3,126.74,1.45,117.08,1.16c-1.05-.03-7.51,2.6-13,5.51-8.21,4.35-13.89,7.73-17.890,14.160-2.720,4.370-4.130,9.530-4.630,16.030-.83,10.720-.26,10.180-27.220,25.590-6.200,3.540-13.590,7.790-16.420,9.440-2.830,1.650-8.560,4.930-12.740,7.300-11.880,6.730-17.470,10.670-20.470,15.370-1.880,2.940-2.430,5.520-2.770,6.920-3.990,16.460-.67,86.100-.3,93.740-.08,39.090-.15,78.170-.23,117.260Z"/>
+                  <path class="slot" d="M817.37,69.8c2.36.47,15.17,7.6,14.19,11.58-.72,2.9-13.14,8.28-16.93,8.9l-215.310.17-.02-20.650h218.080Z"/>
+                  <path class="slot" d="M359.28,87.86h-202.59c-10.22,0-15.94-18.070,0-18.070h201.300l3.240,3.750-1.950,14.310Z"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <p class="hint" id="hint" aria-hidden="true">Click to open</p>
+
+      <!-- Side arrows -->
+      <button class="arrow arrow-prev ui" id="prevBtn" type="button" aria-label="Previous page">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/><path d="M27 15 L18 24 L27 33"/></svg>
+      </button>
+      <button class="arrow arrow-next ui" id="nextBtn" type="button" aria-label="Next page">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5"/><path d="M21 15 L30 24 L21 33"/></svg>
+      </button>
+
+      <!-- Bottom bar -->
+      <nav class="bar ui" id="bar" aria-label="Book controls">
+        <div class="bar-left">
+          <button class="btn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">Contents</button>
+        </div>
+        <p class="counter" id="counter" aria-live="polite">Cover</p>
+        <div class="bar-right">
+          <button class="btn icon" id="zoomBtn" type="button" aria-label="Zoom into this spread (Z)" title="Zoom (Z)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 L17 17 M6 8.5 h5 M8.5 6 v5"/></svg>
+          </button>
+          <button class="btn icon" id="soundBtn" type="button" aria-pressed="false" aria-label="Page-turn sound" title="Sound">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 h3 l4 -3.5 v11 l-4 -3.5 h-3 z"/><path class="wave" d="M13 7.5 q2 2.5 0 5 M15 5.5 q3.5 4.5 0 9"/><path class="mute" d="M13 7.5 l5 5 M18 7.5 l-5 5"/></svg>
+          </button>
+          <button class="btn icon" id="motionBtn" type="button" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10 q4 -6 8 0 t8 0"/></svg>
+          </button>
+          <button class="btn icon" id="fsBtn" type="button" aria-label="Present full screen (F)" title="Present (F)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7 V3 h4 M13 3 h4 v4 M17 13 v4 h-4 M7 17 H3 v-4"/></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Contents menu -->
+      <div class="contents" id="contents" role="dialog" aria-label="Contents" hidden>
+        <div class="contents-head">
+          <span>Contents</span>
+          <button class="btn icon" id="contentsClose" type="button" aria-label="Close contents">×</button>
+        </div>
+        <ol class="contents-list" id="contentsList"></ol>
+        <div class="contents-foot">
+          <button class="btn" id="copyLinkBtn" type="button">Copy link to this spread</button>
+          <a class="btn" href="/held-together.pdf" download>Download PDF</a>
+        </div>
+      </div>
+
+      <!-- End of book -->
+      <div class="endcard ui" id="endcard" hidden>
+        <button class="btn" id="closeFolderBtn" type="button">Close the folder</button>
+        <button class="btn" id="restartBtn" type="button">Start again</button>
+        <a class="btn" href="/held-together.pdf" download>Download PDF</a>
+      </div>
+
+      <!-- Landing actions after finishing -->
+      <div class="after" id="after" hidden>
+        <button class="btn" id="readAgainBtn" type="button">Read again</button>
+        <a class="btn" href="/held-together.pdf" download>Download PDF</a>
+      </div>
+
+      <!-- Zoom overlay (R9) -->
+      <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Spread, full screen" hidden>
+        <div class="zoom-scroll" id="zoomScroll"><div class="zoom-spread" id="zoomSpread"></div></div>
+        <div class="zoom-bar">
+          <span class="zoom-title" id="zoomTitle"></span>
+          <span class="zoom-tip">Click to magnify · Esc to close</span>
+          <button class="btn" id="zoomClose" type="button">Close</button>
+        </div>
+      </div>
+
+
+      <!-- Drawing editor -->
+      <div class="draw-editor" id="drawEditor" role="dialog" aria-modal="true" aria-labelledby="drawPrompt" hidden>
+        <div class="draw-head">
+          <div>
+            <span class="draw-page" id="drawPage"></span>
+            <h2 class="draw-prompt" id="drawPrompt"></h2>
+          </div>
+          <div class="draw-actions">
+            <button class="btn" id="drawCancel" type="button">Cancel</button>
+            <button class="btn btn-solid" id="drawDone" type="button">Done</button>
+          </div>
+        </div>
+        <div class="draw-stage">
+          <div class="draw-sheet" id="drawSheet"><canvas id="drawCanvas" aria-label="Drawing area. Draw with a mouse, pen or finger."></canvas></div>
+        </div>
+        <div class="draw-tools" role="toolbar" aria-label="Drawing tools">
+          <div class="tool-group">
+            <button class="btn icon tool" id="toolPen" type="button" aria-pressed="true" title="Pen">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 l1-4 L13.5 3.5 a1.8 1.8 0 0 1 2.5 0 l.5.5 a1.8 1.8 0 0 1 0 2.5 L8 15 z M12 5 l3 3"/></svg>
+            </button>
+            <button class="btn icon tool" id="toolEraser" type="button" aria-pressed="false" title="Eraser (E)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 16 h9 M3.5 11.5 l7-7 a1.5 1.5 0 0 1 2 0 l3 3 a1.5 1.5 0 0 1 0 2 L9 16 H6.5 l-3-3 a1 1 0 0 1 0-1.5z M7 8 l5 5"/></svg>
+            </button>
+          </div>
+          <div class="tool-group swatches" id="drawColors" aria-label="Pen color"></div>
+          <div class="tool-group sizes" id="drawSizes" aria-label="Pen size"></div>
+          <div class="tool-group">
+            <button class="btn icon" id="drawUndo" type="button" title="Undo (⌘Z)" aria-label="Undo">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 L3 9 L7 13 M3.5 9 H12 a4.5 4.5 0 0 1 0 9 H9"/></svg>
+            </button>
+            <button class="btn" id="drawClear" type="button">Clear</button>
+            <button class="btn" id="drawDownload" type="button">Save page as PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Character sticker -->
+      <div class="sticker-layer" id="stickerLayer" role="dialog" aria-modal="true" aria-labelledby="stickerName" hidden>
+        <div class="sticker-tilt" id="stickerTilt">
+          <div class="sticker-art" id="stickerArt">
+            <img id="stickerImg" alt="" draggable="false" />
+            <span class="sheen" aria-hidden="true"></span>
+            <span class="glint" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="sticker-caption" id="stickerCaption">
+          <p class="sticker-subject" id="stickerSubject"></p>
+          <h2 class="sticker-name" id="stickerName"></h2>
+          <p class="sticker-note" id="stickerNote"></p>
+        </div>
+        <button class="btn sticker-close" id="stickerClose" type="button">Put back</button>
+      </div>
+
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
