@@ -109,31 +109,17 @@ button { font: inherit; color: inherit; }
 
 .reduced .flap-inner, .reduced .stage { transition-duration: 0ms; }
 
-/* Typed file label + stamp on the closed folder */
+/* Typed file label + CONFIDENTIAL stamp on the closed folder (traced in Figma, exported as SVG) */
 .label {
   position: absolute;
-  left: calc(92 * var(--u)); top: calc(168 * var(--u));
-  width: calc(520 * var(--u));
-  padding: calc(22 * var(--u)) calc(28 * var(--u));
-  background: #fbfaf6;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(60,50,30,0.08);
-  display: grid; gap: calc(12 * var(--u));
-  transform: rotate(-0.6deg);
-  text-align: left;
+  left: calc(73 * var(--u)); top: calc(140 * var(--u));
+  width: calc(560 * var(--u)); height: auto;
+  pointer-events: none;
 }
-.label::before {
-  content: ''; position: absolute; left: 0; right: 0; top: calc(64 * var(--u));
-  border-top: 1px solid rgba(181, 32, 59, 0.25);
-}
-.label-row { display: flex; gap: calc(18 * var(--u)); align-items: baseline; font-size: calc(26 * var(--u)); color: var(--ink-soft); }
-.label-row span { width: calc(80 * var(--u)); flex: none; }
-.label-row b { font-weight: 400; color: var(--ink); font-size: calc(30 * var(--u)); }
-.label-row:first-child b { font-weight: 700; }
 .stamp {
   position: absolute;
-  left: calc(112 * var(--u)); top: calc(760 * var(--u));
-  width: calc(540 * var(--u));
-  transform: rotate(-5deg);
+  left: calc(78 * var(--u)); top: calc(712 * var(--u));
+  width: calc(620 * var(--u)); height: auto;
   mix-blend-mode: multiply;
   opacity: 0.93;
   pointer-events: none;
