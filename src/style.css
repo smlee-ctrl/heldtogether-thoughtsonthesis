@@ -111,8 +111,8 @@ button { font: inherit; color: inherit; }
 /* Typed file label + CONFIDENTIAL stamp on the closed folder (traced in Figma, exported as SVG) */
 .label {
   position: absolute;
-  left: calc(73 * var(--u)); top: calc(140 * var(--u));
-  width: calc(700 * var(--u)); height: calc(275 * var(--u));
+  left: calc(2 * var(--u)); top: calc(140 * var(--u));
+  width: calc(840 * var(--u)); height: calc(330 * var(--u));
   overflow: visible;
   pointer-events: none;
 }
