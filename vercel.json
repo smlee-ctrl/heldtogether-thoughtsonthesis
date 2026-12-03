@@ -8,9 +8,20 @@
     "held-together": {
       "root": "held-together",
       "framework": "vite"
+    },
+    "api": {
+      "root": "api",
+      "framework": "hono",
+      "entrypoint": "src/index.ts"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
     {
       "source": "/(.*)",
       "destination": {

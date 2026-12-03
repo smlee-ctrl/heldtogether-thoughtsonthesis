@@ -572,3 +572,44 @@ button { font: inherit; color: inherit; }
 .sticker-note { max-width: 42ch; margin: 10px auto 0; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
 .sticker-close { position: absolute; top: 18px; right: 20px; border-color: rgba(29, 28, 26, 0.22) !important; background: #fbfaf6; }
 .reduced .sticker-tilt { transform: none; }
+
+/* ---------------------------------------------------------------------------
+   Answer wall and note dialog (only shown when the cloud backend is on) */
+.dialog {
+  position: fixed; inset: 0; z-index: 80;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(235, 234, 229, 0.9);
+  backdrop-filter: blur(4px);
+}
+.dialog-panel {
+  width: min(760px, 100%); max-height: calc(100dvh - 48px); overflow: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 22px 24px 24px;
+  background: #fbfaf6; border: 1px solid rgba(29, 28, 26, 0.18);
+  box-shadow: 0 18px 50px rgba(29, 28, 26, 0.14);
+}
+.note-form { width: min(480px, 100%); }
+.dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.dialog-row { display: flex; gap: 8px; }
+.dialog-row.end { justify-content: flex-end; }
+.dialog label { font-size: 11px; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; }
+.dialog label span { text-transform: none; letter-spacing: 0; }
+.dialog input, .dialog textarea {
+  flex: 1; min-width: 0; padding: 7px 9px;
+  font: 13px/1.4 var(--mono); color: var(--ink);
+  background: #fff; border: 1px solid rgba(29, 28, 26, 0.25); border-radius: 0;
+}
+.dialog input:focus-visible, .dialog textarea:focus-visible { outline: 2px solid var(--red); outline-offset: -1px; }
+.dialog textarea { resize: vertical; }
+.dialog .btn:not(.icon) { border-color: rgba(29, 28, 26, 0.22); }
+.dialog .btn:disabled { opacity: 0.5; cursor: progress; }
+.dialog-status { min-height: 1.2em; margin: 0; font-size: 12px; color: var(--ink-soft); }
+.wall-share { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px dashed rgba(29, 28, 26, 0.2); }
+.wall-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px;
+}
+.wall-grid li { margin: 0; }
+.wall-grid img { display: block; width: 100%; aspect-ratio: 431 / 264; object-fit: contain; background: #fff; border: 1px dashed rgba(29, 28, 26, 0.3); }
+.wall-grid p { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+.wall-grid .wall-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }

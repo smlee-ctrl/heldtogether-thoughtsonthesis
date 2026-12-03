@@ -1,11 +1,13 @@
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import {
-  PAGE_COUNT, TOTAL_BOOK_PAGES, SPREADS, SECTIONS,
+  PAGE_COUNT, TOTAL_BOOK_PAGES, SPREADS, SECTIONS, DRAW_BOXES,
   pdfToIndex, indexToPdf, bookPages, sectionOf,
 } from './data.js';
 import {
-  decoratePage, initDrawing, initStickers, setReducedMotionGetter, inkOverlayFor, editorOpen, stickerOpen,
+  decoratePage, initDrawing, initStickers, setReducedMotionGetter, inkOverlayFor, editorOpen, stickerOpen, paintInk,
 } from './interactive.js';
+import { track, syncDrawings } from './cloud.js';
+import { initCommunity } from './community.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -183,6 +185,14 @@ function parseHash() {
   return pdfToIndex(pdf) + (isMobile && n % 2 === 1 ? 1 : 0);
 }
 
+// Anonymous reading analytics: which PDF pages get read, and whether readers finish.
+let lastTracked = null;
+let finished = false;
+function trackPage(i, pdf) {
+  if (pdf !== lastTracked && pdf >= 1 && pdf <= 29) { lastTracked = pdf; track('page_view', { page: pdf }); }
+  if (i >= LAST && !finished) { finished = true; track('book_finished'); }
+}
+
 function onPage(i, silent = false) {
   current = i;
   ensureLoaded(i);
@@ -193,6 +203,7 @@ function onPage(i, silent = false) {
   $('endcard').hidden = !(i >= LAST && state === 'open' && bookOut);
   if (state === 'open' && bookOut) history.replaceState(null, '', hashFor(i));
   markActiveSection(pdf);
+  if (state === 'open' && bookOut) trackPage(i, pdf);
   if (!silent) live.textContent = `${spreadLabel(i)}. ${SPREADS[pdf].alt}`;
 }
 
@@ -235,6 +246,7 @@ function slide(from, to, ms, easing, extra = {}) {
 
 async function takeOut({ instant = false, fromY = POCKET.y } = {}) {
   if (state !== 'open' || bookOut || bookBusy) return;
+  track('book_out');
   if (instant || reduced) {
     bookOut = true; syncBook(); onPage(current, true);
     bookWrap.style.transform = '';
@@ -285,6 +297,7 @@ async function putBack({ quiet = false } = {}) {
 function openFolder({ instant = false } = {}) {
   if (state !== 'closed') return Promise.resolve();
   $('after').hidden = true;
+  track('folder_open');
   playTurn(0.6);
   if (instant || reduced) {
     app.classList.add('no-anim');
@@ -304,6 +317,8 @@ function openFolder({ instant = false } = {}) {
 
 async function closeFolder() {
   if (state !== 'open' || bookBusy) return;
+  track('folder_closed');
+  lastTracked = null;
   closeContents();
   if (bookOut) await putBack({ quiet: true });
   history.replaceState(null, '', location.pathname);
@@ -649,6 +664,9 @@ window.addEventListener('hashchange', () => {
 // Boot
 setReducedMotionGetter(() => reduced);
 initDrawing();
+initCommunity();
+// Returning readers get drawings saved on their other visits (no sign-in is created here).
+syncDrawings(DRAW_BOXES.map((b) => `${b.pdf}${b.side}`), (id) => paintInk(id));
 initStickers();
 renderContents();
 syncSound();

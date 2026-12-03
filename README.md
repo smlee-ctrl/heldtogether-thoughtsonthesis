@@ -27,6 +27,62 @@ Section links and alt text live in `src/data.js`.
 - Each spread has its own link, e.g. `/#/24-25`, `/#/cover` or `/#/back` (links open the folder with the book already out)
 
 ## Drawing and stickers
-- Each dashed answer box (Lexicon, M–R and Weeks 1–6) has a **Draw** button. The editor has pen colors, three sizes, an eraser (`E`), undo (`⌘Z`), Clear, and **Save page as PNG**. Drawings are kept in the viewer's own browser (localStorage), not shared.
+- Each dashed answer box (Lexicon, M–R and Weeks 1–6) has a **Draw** button. The editor has pen colors, three sizes, an eraser (`E`), undo (`⌘Z`), Clear, and **Save page as PNG**. Drawings are kept in the viewer's own browser (localStorage). With the optional backend below, they are also saved to the reader's private cloud folder.
 - Click any character (the Character page, plus Lub, Bloom, Bop and Ember elsewhere) to peel it off as a sticker. The artwork is in `public/stickers/`.
 - Box and character positions are in `src/data.js` (`DRAW_BOXES`, `STICKERS`), measured in page points (576 × 756) from the PDF.
+
+## Optional backend (Supabase)
+Without any settings the book works exactly as before. With a Supabase project connected it adds:
+- **Saved drawings**: each reader gets an anonymous account the first time they open the folder, and their drawings follow them across visits on that browser.
+- **Answer wall**: the editor's **Answer wall** button shows approved drawings from other readers, and lets a reader share their own with a caption.
+- **Reading analytics**: anonymous events (folder opened, pages viewed, stickers opened, finished).
+- **Notes**: **Leave a note** on the last page and after closing the folder.
+
+Everything goes through the `api/` service (Hono, deployed at `/api` by `vercel.json`). The browser only has the public anon key; the API checks each reader's token and queries the database *as that reader*, so row-level security still protects the data if the API has a bug.
+
+### Set up
+1. **Database.** Run `supabase/migrations/20261202120000_binder_backend.sql` (Supabase CLI: `supabase db push`, or paste it into the SQL editor). It creates the tables, row-level security policies, the two private storage buckets, and the rate-limit function.
+2. **Auth.** In Authentication → Sign In / Providers, turn on **Allow anonymous sign-ins**. Keep the anonymous sign-in rate limit low (Authentication → Rate Limits), and consider turning on CAPTCHA protection.
+3. **Environment variables** (Vercel → Project → Settings → Environment Variables):
+
+   | Name | Where | Secret? |
+   | --- | --- | --- |
+   | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | app | no, public |
+   | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | api | no |
+   | `SUPABASE_SERVICE_ROLE_KEY` | api | **yes**: bypasses row-level security. Never give it a `VITE_` prefix |
+   | `ADMIN_API_TOKEN` | api | **yes**, optional. `openssl rand -base64 48` |
+   | `ALLOWED_ORIGINS` | api | no, optional extra origins (comma-separated) |
+
+### Run locally
+```bash
+cp .env.example .env.local        # fill in the public values
+cp api/.env.example api/.env      # fill in the server values
+cd api && npm install && npm run dev   # http://localhost:8787/api/health
+npm run dev                            # in another terminal; /api is proxied to 8787
+```
+
+Tests (no Supabase needed; they run the real migration in an in-memory Postgres):
+```bash
+cd api && npm test && npm run typecheck
+```
+
+### Moderating the wall
+New wall posts start as `pending` and are only visible to the reader who shared them. Approve or hide them with the admin token:
+
+```bash
+curl -H "Authorization: Bearer $ADMIN_API_TOKEN" "https://YOUR-SITE/api/admin/wall?status=pending"
+curl -X PATCH -H "Authorization: Bearer $ADMIN_API_TOKEN" -H "Content-Type: application/json" \
+  -d '{"status":"visible"}' "https://YOUR-SITE/api/admin/wall/POST_ID"
+curl -H "Authorization: Bearer $ADMIN_API_TOKEN" "https://YOUR-SITE/api/admin/notes"
+curl -H "Authorization: Bearer $ADMIN_API_TOKEN" "https://YOUR-SITE/api/admin/stats?days=30"
+```
+
+### Limits
+| What | Limit |
+| --- | --- |
+| Drawing uploads | PNG only, up to 3 MB and 1300 × 800 px; 60 per 10 min per reader |
+| Wall posts | 5 per hour per reader, 20 per hour per IP; captions up to 140 characters |
+| Notes | 3 per hour per reader; up to 1000 characters |
+| Analytics | 120 requests per minute per reader |
+
+If the rate-limit check can't reach the database, the API refuses the request (503) instead of letting it through.

@@ -126,6 +126,7 @@
       <div class="endcard ui" id="endcard" hidden>
         <button class="btn" id="closeFolderBtn" type="button">Close the folder</button>
         <button class="btn" id="restartBtn" type="button">Start again</button>
+        <button class="btn" type="button" data-cloud data-open-note hidden>Leave a note</button>
         <a class="btn" href="/held-together.pdf" download>Download PDF</a>
       </div>
 
@@ -138,6 +139,7 @@
       <!-- Landing actions after finishing -->
       <div class="after" id="after" hidden>
         <button class="btn" id="readAgainBtn" type="button">Read again</button>
+        <button class="btn" type="button" data-cloud data-open-note hidden>Leave a note</button>
         <a class="btn" href="/held-together.pdf" download>Download PDF</a>
       </div>
 
@@ -152,6 +154,44 @@
       </div>
 
 
+      <!-- Answer wall: approved drawings from other readers -->
+      <div class="dialog wall" id="wall" role="dialog" aria-modal="true" aria-labelledby="wallTitle" hidden>
+        <div class="dialog-panel">
+          <div class="dialog-head">
+            <div>
+              <span class="draw-page">Answer wall</span>
+              <h2 class="draw-prompt" id="wallTitle"></h2>
+            </div>
+            <button class="btn icon" id="wallClose" type="button" aria-label="Close the answer wall">×</button>
+          </div>
+          <form class="wall-share" id="wallShare">
+            <label for="wallCaption">Share your drawing with other readers</label>
+            <div class="dialog-row">
+              <input id="wallCaption" type="text" maxlength="140" placeholder="Caption (optional)" autocomplete="off" />
+              <button class="btn btn-solid" type="submit">Share</button>
+            </div>
+            <p class="dialog-status" id="wallStatus" role="status" aria-live="polite"></p>
+          </form>
+          <ul class="wall-grid" id="wallGrid"></ul>
+        </div>
+      </div>
+
+      <!-- Note to the author -->
+      <div class="dialog" id="noteDialog" role="dialog" aria-modal="true" aria-labelledby="noteTitle" hidden>
+        <form class="dialog-panel note-form" id="noteForm">
+          <h2 class="draw-prompt" id="noteTitle">Leave a note for the author</h2>
+          <label for="noteName">Name <span>(optional)</span></label>
+          <input id="noteName" type="text" maxlength="60" autocomplete="name" />
+          <label for="noteBody">Note</label>
+          <textarea id="noteBody" maxlength="1000" rows="5" required></textarea>
+          <p class="dialog-status" id="noteStatus" role="status" aria-live="polite"></p>
+          <div class="dialog-row end">
+            <button class="btn" id="noteCancel" type="button">Close</button>
+            <button class="btn btn-solid" id="noteSend" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+
       <!-- Drawing editor -->
       <div class="draw-editor" id="drawEditor" role="dialog" aria-modal="true" aria-labelledby="drawPrompt" hidden>
         <div class="draw-head">
@@ -160,6 +200,7 @@
             <h2 class="draw-prompt" id="drawPrompt"></h2>
           </div>
           <div class="draw-actions">
+            <button class="btn" id="drawWall" type="button" data-cloud hidden>Answer wall</button>
             <button class="btn" id="drawCancel" type="button">Cancel</button>
             <button class="btn btn-solid" id="drawDone" type="button">Done</button>
           </div>

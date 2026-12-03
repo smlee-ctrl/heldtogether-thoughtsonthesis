@@ -2,6 +2,8 @@
 import {
   DRAW_BOXES, STICKERS, CHARACTERS, PAGE_COUNT, indexToPdf, bookPages,
 } from './data.js';
+import { cloudEnabled, saveDrawing, track } from './cloud.js';
+import { openWall } from './community.js';
 
 const PW = 576;
 const PH = 756;
@@ -67,7 +69,7 @@ export function decoratePage(el, i) {
 }
 
 /** Copy each saved drawing onto every in-book canvas showing that box. */
-function paintInk(id, wraps = document.querySelectorAll(`.drawbox[data-box="${id}"]`)) {
+export function paintInk(id, wraps = document.querySelectorAll(`.drawbox[data-box="${id}"]`)) {
   const data = localStorage.getItem(storeKey(id));
   wraps.forEach((wrap) => {
     const cv = wrap.querySelector('canvas');
@@ -134,6 +136,18 @@ export function initDrawing() {
   $('drawDownload').addEventListener('click', downloadPage);
   $('drawDone').addEventListener('click', closeEditor);
   $('drawCancel').addEventListener('click', () => closeEditor({ save: false }));
+  if (cloudEnabled) {
+    $('drawWall').addEventListener('click', () => {
+      if (ed.dirty) save();
+      const id = boxId(ed.box);
+      openWall({
+        id,
+        prompt: ed.box.prompt,
+        hasDrawing: !!localStorage.getItem(storeKey(id)),
+        upload: () => pendingUpload,
+      });
+    });
+  }
 
   // strokes
   const c = ed.canvas;
@@ -263,14 +277,22 @@ function openEditor(b) {
   $('drawDone').focus({ preventScroll: true });
 }
 
+let pendingUpload = Promise.resolve();
+
 function save() {
   const id = boxId(ed.box);
+  let data = null;
   if (isBlank(ed.canvas)) localStorage.removeItem(storeKey(id));
   else {
-    try { localStorage.setItem(storeKey(id), ed.canvas.toDataURL('image/png')); }
+    data = ed.canvas.toDataURL('image/png');
+    try { localStorage.setItem(storeKey(id), data); }
     catch { alert('This drawing is too large to keep in the browser. Try clearing another box.'); }
   }
+  ed.dirty = false;
   paintInk(id);
+  // Also keep a copy in the reader's private cloud folder (no-op without a backend).
+  pendingUpload = pendingUpload.then(() => saveDrawing(id, data));
+  if (data) track('drawing_saved', { detail: id.toLowerCase() });
 }
 
 function closeEditor({ save: doSave = true } = {}) {
@@ -371,6 +393,7 @@ function openSticker(s, spot) {
   $('stickerNote').textContent = s.note || '';
   $('stickerNote').hidden = !s.note;
   stickerFrom = spot;
+  track('sticker_open', { detail: String(s.id).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || undefined });
 
   layer.hidden = false;
   document.getElementById('app').classList.add('sticker-open');
