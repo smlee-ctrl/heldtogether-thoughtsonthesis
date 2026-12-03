@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Held Together — Thoughts on Thesis</title>
-    <meta name="description" content="Open the lab folder and read Held Together, a stab-stitched thesis book by SeungMin Lee." />
+    <meta name="description" content="Open the lab folder and read Held Together, a slide-bound thesis book by SeungMin Lee." />
     <link rel="preload" as="image" href="/pages/page-00.jpg" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -22,27 +22,45 @@
             <path class="slot" d="M1161.18,95.52h-202.590c-10.220,0-15.940-18.070,0-18.070h201.300l3.240,3.750-1.950,14.310Z"/>
           </svg>
 
-          <!-- The stab-stitched book (filled by main.js) -->
+          <!-- The slide-bound book (filled by main.js); it starts tucked in the pocket -->
           <div class="book-wrap" id="bookWrap">
             <div class="book-fade" id="bookFade">
               <div class="book" id="book" aria-roledescription="book"></div>
             </div>
+            <!-- Chrome slide-bar binder clamped over the spine -->
+            <span class="slide-bar" aria-hidden="true"><span class="slide-bar-shine"></span></span>
           </div>
 
+          <!-- Kraft pocket on the right inside panel -->
+          <svg class="pocket" viewBox="0 0 1803 1294" aria-hidden="true">
+            <defs>
+              <linearGradient id="pocketShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e2d6b9"/>
+                <stop offset="0.07" stop-color="#ebe1c9"/>
+                <stop offset="1" stop-color="#e6dbc0"/>
+              </linearGradient>
+            </defs>
+            <path class="pocket-body" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666 V1272 Q1666 1290 1648 1290 H906 Q888 1290 888 1272 Z"/>
+            <path class="pocket-lip" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666"/>
+            <path class="pocket-glue" d="M904 950 V1272 M1650 950 V1272"/>
+            <text class="pocket-label" x="1276" y="1240" text-anchor="middle">LAB REPORT · VOL. 01</text>
+          </svg>
+
+          <!-- Grab the book out of the pocket (click or drag up) -->
+          <button class="pull" id="pullBtn" type="button" aria-label="Take the book out of the pocket" tabindex="-1">
+            <span class="pull-tip" aria-hidden="true">Pull up</span>
+          </button>
+
           <!-- Folder front cover: closed silhouette on the front, left panel on the back -->
-          <button class="flap" id="flap" type="button" aria-label="Open the folder">
+          <button class="flap" id="flap" type="button" aria-label="Open the folder: Held Together, Thoughts on Thesis, volume 01, Fall 2026. Stamped confidential.">
             <span class="flap-inner" id="flapInner">
               <span class="face face-front">
                 <svg viewBox="0 0 921 1291" aria-hidden="true" preserveAspectRatio="none">
                   <path class="kraft" d="M919.57,888.38l.14-52.35c.15-56.08.18-55.36-2.37-61.77-3.17-7.960-5.080-9.990-16.510-17.600-4.760-3.170-11.300-7.620-14.530-9.890-3.230-2.270-9.090-6.230-13.030-8.810-28.520-18.650-29.770-19.650-32.370-26.020l-1.080-2.630-.25-316.790c-.23-287.280-.32-317.010-1.020-319.240-3.080-9.730-9.810-19.120-16.100-22.470-1.480-.79-8.520-4.840-15.650-9.020-20.570-12.030-21.040-12.300-21.790-12.300-.88,0-1.100,1231.130-.22,1231.680.27.17,1.100-.11,1.830-.63.74-.51,4.200-2.440,7.690-4.280,3.490-1.840,8.340-4.600,10.760-6.120s7.830-4.690,12-7.040c15.500-8.700,21.340-17.810,22.490-35.020.83-12.430.26-11.810,27.170-29.680,6.190-4.110,13.560-9.040,16.390-10.950,2.830-1.910,8.550-5.720,12.720-8.470,11.860-7.810,17.440-12.380,20.440-17.830,1.880-3.410,2.420-6.400,2.760-8.030,3.980-19.100.67-99.880.3-108.750.08-45.340.15-90.680.23-136.020Z"/>
                   <path class="kraft" d="M768.84,1.12C764.550-.21,23.650-.44,18.570.88,8.900,3.400,1.500,11.860.27,21.790.07,23.470-.05,304.670.02,646.680l.12,621.840,1.010,3.900c2.480,9.580,10.340,16.690,20.270,18.340,2.590.43,94,.53,374.030.41l370.600-.15,3.180-1.140c8.700-3.110,14.710-9.860,16.880-18.930,1.100-4.590,1.090-1247.240,0-1251.440-2.210-8.480-9.170-15.900-17.270-18.400Z"/>
                 </svg>
-                <span class="label">
-                  <span class="label-row"><span>NAME</span><b>Held Together</b></span>
-                  <span class="label-row"><span>FILE</span><b>Thoughts on Thesis</b></span>
-                  <span class="label-row"><span>VOL</span><b>01 &nbsp;·&nbsp; Fall 2026</b></span>
-                </span>
-                <img class="stamp" src="/folder/stamp.png" alt="" />
+                <img class="label" src="/folder/file-label.svg" alt="" draggable="false" />
+                <img class="stamp" src="/folder/stamp-confidential.svg" alt="" draggable="false" />
               </span>
               <span class="face face-back">
                 <svg viewBox="-34 0 921 1294" aria-hidden="true" preserveAspectRatio="none">
@@ -71,6 +89,8 @@
       <nav class="bar ui" id="bar" aria-label="Book controls">
         <div class="bar-left">
           <button class="btn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">Contents</button>
+          <button class="btn" id="putBackBtn" type="button" title="Slide the book back into the pocket (P)">Put back</button>
+          <button class="btn" id="closeBtn" type="button" title="Put the book away and close the folder">Close folder</button>
         </div>
         <p class="counter" id="counter" aria-live="polite">Cover</p>
         <div class="bar-right">
@@ -107,6 +127,12 @@
         <button class="btn" id="closeFolderBtn" type="button">Close the folder</button>
         <button class="btn" id="restartBtn" type="button">Start again</button>
         <a class="btn" href="/held-together.pdf" download>Download PDF</a>
+      </div>
+
+      <!-- While the book is in the pocket -->
+      <div class="pocket-actions" id="pocketActions">
+        <button class="btn" id="takeOutBtn" type="button">Take out the book</button>
+        <button class="btn" id="pocketCloseBtn" type="button">Close folder</button>
       </div>
 
       <!-- Landing actions after finishing -->
