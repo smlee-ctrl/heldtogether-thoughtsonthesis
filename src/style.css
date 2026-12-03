@@ -112,7 +112,7 @@ button { font: inherit; color: inherit; }
 .label {
   position: absolute;
   left: calc(73 * var(--u)); top: calc(140 * var(--u));
-  width: calc(560 * var(--u)); height: calc(220 * var(--u));
+  width: calc(700 * var(--u)); height: calc(275 * var(--u));
   overflow: visible;
   pointer-events: none;
 }
