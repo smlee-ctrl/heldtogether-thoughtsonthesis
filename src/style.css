@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 .flap:focus-visible { outline: none; }
-.flap:focus-visible .face-front svg { filter: drop-shadow(0 0 0 var(--red)) drop-shadow(0 0 2px var(--red)); }
+.flap:focus-visible .face-front svg:not(.label) { filter: drop-shadow(0 0 0 var(--red)) drop-shadow(0 0 2px var(--red)); }
 .flap-inner {
   position: absolute; inset: 0;
   transform-origin: 0 50%;
@@ -89,13 +89,13 @@ button { font: inherit; color: inherit; }
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.face svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.face-front svg {
+.face svg:not(.label) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.face-front svg:not(.label) {
   filter: drop-shadow(0 calc(14 * var(--u)) calc(22 * var(--u)) rgba(60, 50, 30, 0.22))
           drop-shadow(0 1px 1px rgba(60, 50, 30, 0.2));
 }
 .face-back { transform: rotateY(180deg); }
-.face-back svg { filter: drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(60, 50, 30, 0.12)); }
+.face-back svg:not(.label) { filter: drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(60, 50, 30, 0.12)); }
 
 /* Hover: the cover lifts a little, like a fingertip under the edge */
 .is-closed .flap:hover .flap-inner,
@@ -112,7 +112,8 @@ button { font: inherit; color: inherit; }
 .label {
   position: absolute;
   left: calc(73 * var(--u)); top: calc(140 * var(--u));
-  width: calc(560 * var(--u)); height: auto;
+  width: calc(560 * var(--u)); height: calc(220 * var(--u));
+  overflow: visible;
   pointer-events: none;
 }
 .stamp {
