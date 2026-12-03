@@ -1,6 +1,6 @@
 # Held Together Binder
 
-A web viewer for *Held Together*. You open the manila lab folder, and the stab-stitched book inside turns leaf by leaf.
+A web viewer for *Held Together*. You open the manila lab folder, pull the slide-bound book out of its pocket, and turn it leaf by leaf.
 
 ```bash
 npm install
@@ -20,9 +20,11 @@ cp "path/to/thoughts on thesis.pdf" public/held-together.pdf
 Section links and alt text live in `src/data.js`.
 
 ## Controls
+- Click the folder to open it. The book waits in the pocket on the right inside panel: click it, or drag it up, to take it out
+- **Put back** (or `P`) slides the book back into the pocket; **Close folder** puts it away and shuts the cover
 - Click or drag a page corner, swipe, use the ← → keys, or click the side arrows
 - `C` contents · `Z` zoom · `F` present full screen · `Home` / `End`
-- Each spread has its own link, e.g. `/#/24-25`, `/#/cover` or `/#/back`
+- Each spread has its own link, e.g. `/#/24-25`, `/#/cover` or `/#/back` (links open the folder with the book already out)
 
 ## Drawing and stickers
 - Each dashed answer box (Lexicon, M–R and Weeks 1–6) has a **Draw** button. The editor has pen colors, three sizes, an eraser (`E`), undo (`⌘Z`), Clear, and **Save page as PNG**. Drawings are kept in the viewer's own browser (localStorage), not shared.

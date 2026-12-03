@@ -6,7 +6,6 @@
   --red: #b5203b;
   --kraft: #f1e9d6;
   --kraft-edge: #dcd1b6;
-  --thread: #b5203b;
   --mono: 'Courier Prime', 'Courier New', Courier, monospace;
   --u: 0.5px; /* px per folder-SVG unit, set in JS */
   --closed-scale: 1; /* closed folder grows on narrow screens */
@@ -169,31 +168,110 @@ button { font: inherit; color: inherit; }
 .page--right { box-shadow: 1px 1px 0 rgba(0,0,0,0.04), 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(50, 40, 20, 0.14); }
 .page--left  { box-shadow: -1px 1px 0 rgba(0,0,0,0.04), 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(50, 40, 20, 0.14); }
 
-/* the gutter: stab-bound books never lie quite flat */
+/* the gutter: bound books never lie quite flat */
 .gutter { position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; }
 .page--right .gutter { left: 0; background: linear-gradient(90deg, rgba(40,30,10,0.20), rgba(40,30,10,0.06) 28%, rgba(40,30,10,0) 100%); }
 .page--left .gutter  { right: 0; background: linear-gradient(270deg, rgba(40,30,10,0.20), rgba(40,30,10,0.06) 28%, rgba(40,30,10,0) 100%); }
 .page--cover .gutter { width: 7%; opacity: 0.5; }
 
-/* ---- stab stitching (four-hole Japanese binding, red thread) ---- */
-.stitch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.stitch .hole { fill: #3a2a20; opacity: 0.85; }
-.stitch--inner .hole { fill: #5b4d40; opacity: 0.28; }
-.stitch .hole--top { fill: none; }
-.thread path {
-  fill: none;
-  stroke: var(--thread);
-  stroke-width: 5.2;
-  stroke-linecap: round;
-  filter: drop-shadow(0 1.2px 0.8px rgba(60, 10, 20, 0.45));
+/* ---- chrome slide-bar binder over the spine ---- */
+.slide-bar {
+  position: absolute;
+  left: 50%; top: calc(-6 * var(--u)); bottom: calc(-6 * var(--u));
+  width: calc(40 * var(--u));
+  margin-left: calc(-20 * var(--u));
+  border-radius: calc(9 * var(--u));
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      #3f4449 0%, #8a9096 7%, #d9dde1 16%, #fbfcfd 24%, #c2c7cc 33%,
+      #7d838a 46%, #a7adb3 56%, #eef1f3 68%, #b9bec4 80%, #6b7177 92%, #3a3e43 100%);
+  box-shadow:
+    0 calc(5 * var(--u)) calc(9 * var(--u)) rgba(20, 20, 25, 0.35),
+    calc(3 * var(--u)) 0 calc(4 * var(--u)) rgba(20, 20, 25, 0.18),
+    calc(-3 * var(--u)) 0 calc(4 * var(--u)) rgba(20, 20, 25, 0.18),
+    inset 0 0 0 1px rgba(30, 32, 36, 0.35);
+  transition: transform 320ms var(--ease-open);
 }
-.thread { opacity: 0.96; }
+/* environment reflections running down the tube */
+.slide-bar-shine {
+  position: absolute; inset: 0; border-radius: inherit;
+  background:
+    linear-gradient(180deg,
+      rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 4%,
+      rgba(0,0,0,0) 18%, rgba(30,34,40,0.22) 26%, rgba(0,0,0,0) 34%,
+      rgba(255,255,255,0.28) 52%, rgba(0,0,0,0) 60%,
+      rgba(30,34,40,0.18) 78%, rgba(0,0,0,0) 86%,
+      rgba(255,255,255,0.45) 97%, rgba(255,255,255,0.1) 100%);
+  mix-blend-mode: overlay;
+}
+.slide-bar::before, .slide-bar::after { /* rounded, slightly darker end caps */
+  content: ''; position: absolute; left: 0; right: 0; height: calc(10 * var(--u));
+  border-radius: inherit;
+}
+.slide-bar::before { top: 0; background: linear-gradient(180deg, rgba(20,22,26,0.35), rgba(20,22,26,0)); }
+.slide-bar::after { bottom: 0; background: linear-gradient(0deg, rgba(20,22,26,0.4), rgba(20,22,26,0)); }
+/* on a closed book the bar's channel sits on the cover face, not straddling the spine */
+.at-start .slide-bar { transform: translateX(calc(16 * var(--u))); }
+.at-end .slide-bar { transform: translateX(calc(-16 * var(--u))); }
+
+/* ---- kraft pocket on the right inside panel ---- */
+.pocket {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 calc(-3 * var(--u)) calc(6 * var(--u)) rgba(60, 50, 30, 0.2));
+}
+.pocket-body { fill: url(#pocketShade); }
+.pocket-lip { fill: none; stroke: rgba(120, 95, 55, 0.35); stroke-width: 2; }
+.pocket-glue { fill: none; stroke: rgba(120, 95, 55, 0.28); stroke-width: 1.5; stroke-dasharray: 6 7; }
+.pocket-label { font-family: var(--mono); font-size: 22px; letter-spacing: 0.22em; fill: rgba(181, 32, 59, 0.55); }
+
+/* Book resting in the pocket: shifted down behind the pocket front */
+.book-wrap { transform: translate(calc(6 * var(--u)), calc(110 * var(--u))); }
+.book-out .book-wrap { transform: none; z-index: 4; }
+
+.pull {
+  position: absolute;
+  left: calc(888 * var(--u)); top: calc(270 * var(--u));
+  width: calc(778 * var(--u)); height: calc(1020 * var(--u));
+  padding: 0; border: 0; background: none;
+  cursor: grab; touch-action: none;
+  z-index: 4;
+  display: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.is-open:not(.book-out):not(.book-moving) .pull { display: block; }
+.pull.is-dragging { cursor: grabbing; }
+.pull:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.pull-tip {
+  position: absolute; left: 50%; top: calc(-46 * var(--u));
+  transform: translateX(-50%);
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red);
+  white-space: nowrap;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+.pull-tip::before { content: '↑ '; }
+@keyframes nudge { 50% { transform: translate(-50%, -5px); } }
+.reduced .pull-tip { animation: none; }
+
+.pocket-actions {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; gap: 10px; z-index: 25;
+  opacity: 0; pointer-events: none; transition: opacity 300ms;
+}
+.is-open:not(.book-out):not(.book-moving) .pocket-actions { opacity: 1; pointer-events: auto; }
+.pocket-actions .btn { white-space: nowrap; border-color: rgba(29, 28, 26, 0.25); background: rgba(251, 250, 246, 0.7); backdrop-filter: blur(4px); }
+.pocket-actions .btn:hover { border-color: var(--red); }
+#takeOutBtn { color: var(--red); border-color: var(--red); }
 
 /* -------------------------------------------------------------- controls -- */
 .ui { transition: opacity 400ms ease, transform 400ms ease; }
 .is-idle .ui { opacity: 0; pointer-events: none; }
 .is-idle { cursor: none; }
-.is-closed .ui, .is-opening .ui, .is-closing .ui { opacity: 0; pointer-events: none; }
+.is-closed .ui, .is-opening .ui, .is-closing .ui,
+#app:not(.book-out) .ui, .book-moving .ui { opacity: 0; pointer-events: none; }
 
 .arrow {
   position: absolute; top: calc(50% - 32px); transform: translateY(-50%);
@@ -217,7 +295,7 @@ button { font: inherit; color: inherit; }
   padding: 0 max(24px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(24px, env(safe-area-inset-left));
   z-index: 20;
 }
-.bar-left { justify-self: start; }
+.bar-left { justify-self: start; display: flex; gap: 6px; }
 .bar-right { justify-self: end; display: flex; gap: 4px; }
 .counter { margin: 0; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; text-align: center; min-width: 14ch; }
 
@@ -344,6 +422,8 @@ button { font: inherit; color: inherit; }
 .is-narrow .counter { min-width: 0; font-size: 11.5px; }
 .is-narrow .endcard { bottom: 112px; flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); }
 .is-narrow .hint { bottom: 70px; }
+.is-narrow #closeBtn { display: none; }
+.is-narrow .pocket-actions { bottom: 70px; }
 
 @media (prefers-reduced-motion: reduce) {
   .contents, .zoom { animation: none; }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Held Together — Thoughts on Thesis</title>
-    <meta name="description" content="Open the lab folder and read Held Together, a stab-stitched thesis book by SeungMin Lee." />
+    <meta name="description" content="Open the lab folder and read Held Together, a slide-bound thesis book by SeungMin Lee." />
     <link rel="preload" as="image" href="/pages/page-00.jpg" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -22,12 +22,34 @@
             <path class="slot" d="M1161.18,95.52h-202.590c-10.220,0-15.940-18.070,0-18.070h201.300l3.240,3.750-1.950,14.310Z"/>
           </svg>
 
-          <!-- The stab-stitched book (filled by main.js) -->
+          <!-- The slide-bound book (filled by main.js); it starts tucked in the pocket -->
           <div class="book-wrap" id="bookWrap">
             <div class="book-fade" id="bookFade">
               <div class="book" id="book" aria-roledescription="book"></div>
             </div>
+            <!-- Chrome slide-bar binder clamped over the spine -->
+            <span class="slide-bar" aria-hidden="true"><span class="slide-bar-shine"></span></span>
           </div>
+
+          <!-- Kraft pocket on the right inside panel -->
+          <svg class="pocket" viewBox="0 0 1803 1294" aria-hidden="true">
+            <defs>
+              <linearGradient id="pocketShade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e2d6b9"/>
+                <stop offset="0.07" stop-color="#ebe1c9"/>
+                <stop offset="1" stop-color="#e6dbc0"/>
+              </linearGradient>
+            </defs>
+            <path class="pocket-body" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666 V1272 Q1666 1290 1648 1290 H906 Q888 1290 888 1272 Z"/>
+            <path class="pocket-lip" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666"/>
+            <path class="pocket-glue" d="M904 950 V1272 M1650 950 V1272"/>
+            <text class="pocket-label" x="1276" y="1240" text-anchor="middle">LAB REPORT · VOL. 01</text>
+          </svg>
+
+          <!-- Grab the book out of the pocket (click or drag up) -->
+          <button class="pull" id="pullBtn" type="button" aria-label="Take the book out of the pocket" tabindex="-1">
+            <span class="pull-tip" aria-hidden="true">Pull up</span>
+          </button>
 
           <!-- Folder front cover: closed silhouette on the front, left panel on the back -->
           <button class="flap" id="flap" type="button" aria-label="Open the folder">
@@ -71,6 +93,8 @@
       <nav class="bar ui" id="bar" aria-label="Book controls">
         <div class="bar-left">
           <button class="btn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">Contents</button>
+          <button class="btn" id="putBackBtn" type="button" title="Slide the book back into the pocket (P)">Put back</button>
+          <button class="btn" id="closeBtn" type="button" title="Put the book away and close the folder">Close folder</button>
         </div>
         <p class="counter" id="counter" aria-live="polite">Cover</p>
         <div class="bar-right">
@@ -107,6 +131,12 @@
         <button class="btn" id="closeFolderBtn" type="button">Close the folder</button>
         <button class="btn" id="restartBtn" type="button">Start again</button>
         <a class="btn" href="/held-together.pdf" download>Download PDF</a>
+      </div>
+
+      <!-- While the book is in the pocket -->
+      <div class="pocket-actions" id="pocketActions">
+        <button class="btn" id="takeOutBtn" type="button">Take out the book</button>
+        <button class="btn" id="pocketCloseBtn" type="button">Close folder</button>
       </div>
 
       <!-- Landing actions after finishing -->
