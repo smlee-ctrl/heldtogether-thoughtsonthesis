@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
 .is-closing .stage { transform: translateX(calc(-441 * var(--u) * var(--closed-scale))) scale(var(--closed-scale)); }
 
 .kraft { fill: var(--kraft); }
-.slot { fill: #1b1a18; }
+.slot-edge { fill: none; stroke: rgba(30, 32, 36, 0.35); stroke-width: 1; }
 
 .folder-base {
   position: absolute; inset: 0; width: 100%; height: 100%;
