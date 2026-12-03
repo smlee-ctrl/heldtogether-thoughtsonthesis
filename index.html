@@ -33,23 +33,33 @@
             <div class="book-fade" id="bookFade">
               <div class="book" id="book" aria-roledescription="book"></div>
             </div>
-            <!-- Chrome slide-bar binder clamped over the spine -->
-            <span class="slide-bar" aria-hidden="true"><span class="slide-bar-shine"></span></span>
+            <!-- Two chrome slide-bar binders clamped over the spine, upper and lower -->
+            <span class="slide-bar slide-bar--top" aria-hidden="true"><span class="slide-bar-shine"></span></span>
+            <span class="slide-bar slide-bar--bottom" aria-hidden="true"><span class="slide-bar-shine"></span></span>
           </div>
 
           <!-- Kraft pocket on the right inside panel -->
           <svg class="pocket" viewBox="0 0 1803 1294" aria-hidden="true">
             <defs>
               <linearGradient id="pocketShade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#e2d6b9"/>
-                <stop offset="0.07" stop-color="#ebe1c9"/>
-                <stop offset="1" stop-color="#e6dbc0"/>
+                <stop offset="0" stop-color="#ddd0b0"/>
+                <stop offset="0.08" stop-color="#e9dec4"/>
+                <stop offset="1" stop-color="#e4d8bb"/>
               </linearGradient>
             </defs>
-            <path class="pocket-body" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666 V1272 Q1666 1290 1648 1290 H906 Q888 1290 888 1272 Z"/>
-            <path class="pocket-lip" d="M888 930 H1176 C1210 930 1222 978 1276 978 C1330 978 1342 930 1376 930 H1666"/>
-            <path class="pocket-glue" d="M904 950 V1272 M1650 950 V1272"/>
-            <text class="pocket-label" x="1276" y="1240" text-anchor="middle">LAB REPORT · VOL. 01</text>
+            <!-- Designed in Figma ("Pocket / Lab pocket"); drawn in pocket units, placed on the right inside panel -->
+            <g transform="translate(880 880)">
+              <path class="pocket-body" d="M8 68 L290 56 C325 55 342 110 396 110 C450 110 467 50 502 49 L786 38 V392 Q786 410 768 410 H26 Q8 410 8 392 Z"/>
+              <path class="pocket-lip" d="M8 68 L290 56 C325 55 342 110 396 110 C450 110 467 50 502 49 L786 38"/>
+              <path class="pocket-crease" d="M8 88 L290 76 C325 75 342 130 396 130 C450 130 467 70 502 69 L786 58"/>
+              <path class="pocket-glue" d="M24 104 V394 H770 V92"/>
+              <path class="pocket-slits" d="M52 362 L86 328 M232 362 L198 328"/>
+              <g class="pocket-stamp" transform="rotate(-3 612 332)">
+                <rect x="471.5" y="292.5" width="281" height="79" rx="6"/>
+                <text class="pocket-stamp-big" x="612" y="329" text-anchor="middle">LAB REPORT</text>
+                <text class="pocket-stamp-small" x="612" y="355" text-anchor="middle">VOL. 01 · FALL 2026</text>
+              </g>
+            </g>
           </svg>
 
           <!-- Grab the book out of the pocket (click or drag up) -->

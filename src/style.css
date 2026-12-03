@@ -163,7 +163,8 @@ button { font: inherit; color: inherit; }
 /* ---- chrome slide-bar binder over the spine ---- */
 .slide-bar {
   position: absolute;
-  left: 50%; top: calc(-6 * var(--u)); bottom: calc(-6 * var(--u));
+  left: 50%;
+  height: 28%; /* two pieces, upper and lower, as on the printed book */
   width: calc(40 * var(--u));
   margin-left: calc(-20 * var(--u));
   border-radius: calc(9 * var(--u));
@@ -180,6 +181,8 @@ button { font: inherit; color: inherit; }
     inset 0 0 0 1px rgba(30, 32, 36, 0.35);
   transition: transform 320ms var(--ease-open);
 }
+.slide-bar--top { top: 14%; }
+.slide-bar--bottom { top: 58%; }
 /* environment reflections running down the tube */
 .slide-bar-shine {
   position: absolute; inset: 0; border-radius: inherit;
@@ -210,9 +213,15 @@ button { font: inherit; color: inherit; }
   filter: drop-shadow(0 calc(-3 * var(--u)) calc(6 * var(--u)) rgba(60, 50, 30, 0.2));
 }
 .pocket-body { fill: url(#pocketShade); }
-.pocket-lip { fill: none; stroke: rgba(120, 95, 55, 0.35); stroke-width: 2; }
-.pocket-glue { fill: none; stroke: rgba(120, 95, 55, 0.28); stroke-width: 1.5; stroke-dasharray: 6 7; }
-.pocket-label { font-family: var(--mono); font-size: 22px; letter-spacing: 0.22em; fill: rgba(181, 32, 59, 0.55); }
+.pocket-lip { fill: none; stroke: rgba(125, 106, 70, 0.38); stroke-width: 2; }
+.pocket-crease { fill: none; stroke: rgba(125, 106, 70, 0.22); stroke-width: 1.5; }
+.pocket-glue { fill: none; stroke: rgba(125, 106, 70, 0.28); stroke-width: 1.5; stroke-dasharray: 6 7; }
+.pocket-slits { fill: none; stroke: rgba(91, 75, 48, 0.55); stroke-width: 2.5; stroke-linecap: round; }
+.pocket-stamp { opacity: 0.78; }
+.pocket-stamp rect { fill: none; stroke: var(--red); stroke-width: 3; }
+.pocket-stamp text { font-family: var(--mono); fill: var(--red); }
+.pocket-stamp-big { font-size: 30px; font-weight: 700; letter-spacing: 0.18em; }
+.pocket-stamp-small { font-size: 15px; letter-spacing: 0.22em; }
 
 /* Book resting in the pocket: shifted down behind the pocket front */
 .book-wrap { transform: translate(calc(6 * var(--u)), calc(110 * var(--u))); }
