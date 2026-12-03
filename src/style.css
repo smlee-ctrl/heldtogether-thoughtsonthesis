@@ -55,7 +55,6 @@ button { font: inherit; color: inherit; }
 .is-closing .stage { transform: translateX(calc(-441 * var(--u) * var(--closed-scale))) scale(var(--closed-scale)); }
 
 .kraft { fill: var(--kraft); }
-.slot-edge { fill: none; stroke: rgba(30, 32, 36, 0.35); stroke-width: 1; }
 
 .folder-base {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -134,7 +133,12 @@ button { font: inherit; color: inherit; }
   height: calc(997.5 * var(--u));
   z-index: 2;
 }
-.book-fade { position: absolute; inset: 0; transition: opacity 180ms ease; }
+.book-fade {
+  position: absolute; inset: 0;
+  transition: opacity 180ms ease, transform 760ms var(--ease-open);
+  transform-origin: var(--flip-origin, 75%) 50%;
+  backface-visibility: hidden;
+}
 .book-fade.is-faded { opacity: 0; }
 .book { width: 100%; height: 100%; }
 .book .stf__block { overflow: visible; }
@@ -622,3 +626,27 @@ button { font: inherit; color: inherit; }
 .wall-grid img { display: block; width: 100%; aspect-ratio: 431 / 264; object-fit: contain; background: #fff; border: 1px dashed rgba(29, 28, 26, 0.3); }
 .wall-grid p { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
 .wall-grid .wall-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
+
+/* ---- the book turned over: back cover and the backs of the prong fasteners ---- */
+.book-wrap { perspective: calc(4200 * var(--u)); }
+.book-back {
+  position: absolute; z-index: 3;
+  left: var(--back-left, 50%); top: var(--back-top, 0%);
+  width: var(--back-width, 50%); height: var(--back-height, 100%);
+  pointer-events: none;
+  transform: rotateY(-180deg);
+  backface-visibility: hidden;
+  transition: transform 760ms var(--ease-open);
+}
+.book-back img {
+  display: block; width: 100%; height: 100%; object-fit: cover; background: #fff;
+  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(50, 40, 20, 0.14);
+}
+.book-back-fasteners { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.book-flipped .book-fade { transform: rotateY(180deg); }
+.book-flipped .book-back { transform: rotateY(0deg); }
+/* the front binding pieces vanish as the book passes edge-on */
+.slide-bar { transition: transform 320ms var(--ease-open), opacity 0s linear 380ms; }
+.book-flipped .slide-bar { opacity: 0; }
+#flipBtn[aria-pressed='true'] { color: var(--red); border-color: var(--red); }
+.reduced .book-fade, .reduced .book-back, .reduced .slide-bar { transition-duration: 0ms; transition-delay: 0ms; }

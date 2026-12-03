@@ -23,6 +23,7 @@ Section links and alt text live in `src/data.js`.
 - Click the folder to open it. The book waits in the pocket on the right inside panel: click it, or drag it up, to take it out
 - **Put back** (or `P`) slides the book back into the pocket; **Close folder** puts it away and shuts the cover
 - Click or drag a page corner, swipe, use the ← → keys, or click the side arrows
+- **Flip** (or `B`) turns the book over to show the back cover and the backs of the two prong fasteners
 - `C` contents · `Z` zoom · `F` present full screen · `Home` / `End`
 - Each spread has its own link, e.g. `/#/24-25`, `/#/cover` or `/#/back` (links open the folder with the book already out)
 

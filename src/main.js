@@ -270,6 +270,7 @@ async function takeOut({ instant = false, fromY = POCKET.y } = {}) {
 
 async function putBack({ quiet = false } = {}) {
   if (state !== 'open' || !bookOut || bookBusy) return;
+  if (flipped) await setFlipped(false);
   closeContents();
   $('endcard').hidden = true;
   if (current !== 0) await fadeTo(0);
@@ -382,8 +383,50 @@ async function fadeTo(index) {
 }
 
 // --------------------------------------------------------------------------
+// Turn the book over to see its back cover and the backs of the prong fasteners
+let flipped = false;
+const bookBack = $('bookBack');
+
+function placeBack() {
+  const img = $('bookBackImg');
+  if (!img.getAttribute('src')) img.src = src(LAST);
+  // line the back up with wherever the front cover sits (spread or single-page layout)
+  const cover = pageEls[0]?.getBoundingClientRect();
+  const wrap = bookWrap.getBoundingClientRect();
+  if (!cover?.width || !wrap.width) return;
+  const pct = (v, of) => `${(v / of) * 100}%`;
+  bookBack.style.setProperty('--back-left', pct(cover.left - wrap.left, wrap.width));
+  bookBack.style.setProperty('--back-top', pct(cover.top - wrap.top, wrap.height));
+  bookBack.style.setProperty('--back-width', pct(cover.width, wrap.width));
+  bookBack.style.setProperty('--back-height', pct(cover.height, wrap.height));
+  bookFade.style.setProperty('--flip-origin', pct(cover.left - wrap.left + cover.width / 2, wrap.width));
+}
+
+async function setFlipped(on) {
+  if (on === flipped) return;
+  if (on) {
+    if (state !== 'open' || !bookOut || bookBusy) return;
+    closeContents();
+    if (current !== 0) await fadeTo(0);
+    placeBack();
+    bookBack.getBoundingClientRect(); // commit position before turning
+  }
+  flipped = on;
+  app.classList.toggle('book-flipped', on);
+  bookFade.toggleAttribute('inert', on);
+  $('flipBtn').setAttribute('aria-pressed', String(on));
+  live.textContent = on
+    ? 'Book turned over. The back cover shows the backs of the two prong fasteners. Press B to turn it back.'
+    : 'Book turned back to the front cover.';
+  if (!reduced) await wait(760);
+}
+const toggleFlip = () => setFlipped(!flipped);
+$('flipBtn').addEventListener('click', toggleFlip);
+
+// --------------------------------------------------------------------------
 // Navigation
 function next() {
+  if (flipped) return setFlipped(false);
   if (state === 'closed') return openFolder();
   if (state !== 'open' || bookBusy) return;
   if (!bookOut) return takeOut();
@@ -393,12 +436,14 @@ function next() {
 }
 
 function prev() {
+  if (flipped) return setFlipped(false);
   if (state !== 'open' || !bookOut || bookBusy || current <= 0) return;
   if (reduced && !isMobile) return fadeTo(Math.max(0, current === LAST || current <= 1 ? current - 1 : current - 2));
   flip.flipPrev('bottom');
 }
 
 function goTo(index) {
+  if (flipped) return setFlipped(false).then(() => goTo(index));
   if (state !== 'open' || !bookOut || bookBusy) return;
   if (index === current || (!isMobile && index === current + 1 && current % 2 === 1)) return;
   if (reduced && !isMobile) return fadeTo(index);
@@ -631,6 +676,7 @@ document.addEventListener('keydown', (e) => {
       else if (k === 'z') { e.preventDefault(); openZoom(); }
       else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
       else if (k === 'p' && state === 'open') { e.preventDefault(); bookOut ? putBack() : takeOut(); }
+      else if (k === 'b' && state === 'open' && bookOut) { e.preventDefault(); toggleFlip(); }
     }
   }
 });
