@@ -383,7 +383,7 @@ async function fadeTo(index) {
 }
 
 // --------------------------------------------------------------------------
-// Turn the book over to see its back cover and the backs of the prong fasteners
+// Turn the book over to see its back cover and the staples on its spine
 let flipped = false;
 const bookBack = $('bookBack');
 
@@ -416,7 +416,7 @@ async function setFlipped(on) {
   bookFade.toggleAttribute('inert', on);
   $('flipBtn').setAttribute('aria-pressed', String(on));
   live.textContent = on
-    ? 'Book turned over. The back cover shows the backs of the two prong fasteners. Press B to turn it back.'
+    ? 'Book turned over. The back cover shows the two loop staples on the spine. Press B to turn it back.'
     : 'Book turned back to the front cover.';
   if (!reduced) await wait(760);
 }

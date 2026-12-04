@@ -165,50 +165,31 @@ button { font: inherit; color: inherit; }
 .page--left .gutter  { right: 0; background: linear-gradient(270deg, rgba(40,30,10,0.20), rgba(40,30,10,0.06) 28%, rgba(40,30,10,0) 100%); }
 .page--cover .gutter { width: 7%; opacity: 0.5; }
 
-/* ---- chrome slide-bar binder over the spine ---- */
-.slide-bar {
+/* ---- wire loop staples on the spine ---- */
+.staple {
   position: absolute;
-  left: 50%;
-  height: 28%; /* two pieces, upper and lower, as on the printed book */
-  width: calc(40 * var(--u));
-  margin-left: calc(-20 * var(--u));
-  border-radius: calc(9 * var(--u));
+  left: calc(50% - 26 * var(--u));
+  width: calc(40 * var(--u)); height: calc(76 * var(--u));
   z-index: 3;
   pointer-events: none;
-  background:
-    linear-gradient(90deg,
-      #3f4449 0%, #8a9096 7%, #d9dde1 16%, #fbfcfd 24%, #c2c7cc 33%,
-      #7d838a 46%, #a7adb3 56%, #eef1f3 68%, #b9bec4 80%, #6b7177 92%, #3a3e43 100%);
-  box-shadow:
-    0 calc(5 * var(--u)) calc(9 * var(--u)) rgba(20, 20, 25, 0.35),
-    calc(3 * var(--u)) 0 calc(4 * var(--u)) rgba(20, 20, 25, 0.18),
-    calc(-3 * var(--u)) 0 calc(4 * var(--u)) rgba(20, 20, 25, 0.18),
-    inset 0 0 0 1px rgba(30, 32, 36, 0.35);
-  transition: transform 320ms var(--ease-open);
+  transform-origin: calc(26 * var(--u)) 50%;
 }
-.slide-bar--top { top: 14%; }
-.slide-bar--bottom { top: 58%; }
-/* environment reflections running down the tube */
-.slide-bar-shine {
-  position: absolute; inset: 0; border-radius: inherit;
-  background:
-    linear-gradient(180deg,
-      rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 4%,
-      rgba(0,0,0,0) 18%, rgba(30,34,40,0.22) 26%, rgba(0,0,0,0) 34%,
-      rgba(255,255,255,0.28) 52%, rgba(0,0,0,0) 60%,
-      rgba(30,34,40,0.18) 78%, rgba(0,0,0,0) 86%,
-      rgba(255,255,255,0.45) 97%, rgba(255,255,255,0.1) 100%);
-  mix-blend-mode: overlay;
+.staple svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.staple--top { top: calc(33.333% - 38 * var(--u)); }
+.staple--bottom { top: calc(66.667% - 38 * var(--u)); }
+.staple-wire { filter: drop-shadow(0 1px 1.2px rgba(20, 20, 25, 0.45)); }
+.staple-wire path {
+  fill: none; stroke: #9da3a9; stroke-width: 3.2;
+  stroke-linecap: round; stroke-linejoin: round;
 }
-.slide-bar::before, .slide-bar::after { /* rounded, slightly darker end caps */
-  content: ''; position: absolute; left: 0; right: 0; height: calc(10 * var(--u));
-  border-radius: inherit;
-}
-.slide-bar::before { top: 0; background: linear-gradient(180deg, rgba(20,22,26,0.35), rgba(20,22,26,0)); }
-.slide-bar::after { bottom: 0; background: linear-gradient(0deg, rgba(20,22,26,0.4), rgba(20,22,26,0)); }
-/* on a closed book the bar's channel sits on the cover face, not straddling the spine */
-.at-start .slide-bar { transform: translateX(calc(16 * var(--u))); }
-.at-end .slide-bar { transform: translateX(calc(-16 * var(--u))); }
+.staple-wire path.hi { stroke: #f6f8fa; stroke-width: 1.1; opacity: 0.85; transform: translate(-0.5px, -0.4px); }
+/* open spread: only the wire along the fold shows; closed: the loop sticks out of the spine */
+.staple-loop { display: none; }
+.at-start .staple-crown, .at-end .staple-crown { display: none; }
+.at-start .staple-loop, .at-end .staple-loop { display: inline; }
+.at-end .staple { transform: scaleX(-1); }
+/* tucked in the pocket, the lower staple is hidden behind it */
+#app:not(.book-out) .staple--bottom { visibility: hidden; }
 
 /* ---- kraft pocket on the right inside panel ---- */
 .pocket {
@@ -628,7 +609,7 @@ button { font: inherit; color: inherit; }
 .wall-grid p { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
 .wall-grid .wall-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-soft); }
 
-/* ---- the book turned over: back cover and the backs of the prong fasteners ---- */
+/* ---- the book turned over: back cover with the staples on the spine ---- */
 .book-wrap { perspective: calc(4200 * var(--u)); }
 .book-back {
   position: absolute; z-index: 3;
@@ -643,11 +624,11 @@ button { font: inherit; color: inherit; }
   display: block; width: 100%; height: 100%; object-fit: cover; background: #fff;
   box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(50, 40, 20, 0.14);
 }
-.book-back-fasteners { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.book-back-staples { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .book-flipped .book-fade { transform: rotateY(180deg); }
 .book-flipped .book-back { transform: rotateY(0deg); }
-/* the front binding pieces vanish as the book passes edge-on */
-.slide-bar { transition: transform 320ms var(--ease-open), opacity 0s linear 380ms; }
-.book-flipped .slide-bar { opacity: 0; }
+/* the front staples vanish as the book passes edge-on */
+.staple { transition: opacity 0s linear 380ms; }
+.book-flipped .staple { opacity: 0; }
 #flipBtn[aria-pressed='true'] { color: var(--red); border-color: var(--red); }
-.reduced .book-fade, .reduced .book-back, .reduced .slide-bar { transition-duration: 0ms; transition-delay: 0ms; }
+.reduced .book-fade, .reduced .book-back, .reduced .staple { transition-duration: 0ms; transition-delay: 0ms; }
