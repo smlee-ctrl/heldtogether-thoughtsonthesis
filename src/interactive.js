@@ -96,13 +96,57 @@ const COLORS = [
   { name: 'Bop', value: '#8fb33a' },
   { name: 'Bloom', value: '#d651a2' },
 ];
-const SIZES = [{ name: 'Fine', value: 2.2 }, { name: 'Medium', value: 4.5 }, { name: 'Bold', value: 10 }];
+const SIZES = ['Fine', 'Medium', 'Bold'];
+// Drawing materials. Widths are in page points for Fine / Medium / Bold.
+const MATERIALS = {
+  pen: { name: 'Pen', widths: [2.2, 4.5, 10] },
+  pencil: { name: 'Pencil', widths: [1.4, 2.8, 5.5] },
+  marker: { name: 'Marker', widths: [5, 9, 16] },
+};
+const MARKER_ALPHA = 0.55; // a marker stroke is see-through; overlapping strokes darken
 const SCALE = 3; // canvas pixels per page point
 
 const ed = {
-  box: null, canvas: null, ctx: null, color: COLORS[0].value, size: SIZES[1].value,
-  tool: 'pen', undo: [], drawing: false, last: null, lastMid: null, dirty: false, returnFocus: null,
+  box: null, canvas: null, ctx: null, layer: null, lctx: null, color: COLORS[0].value, sizeIndex: 1,
+  material: 'pen', tool: 'pen', undo: [], drawing: false, last: null, lastMid: null, dirty: false, returnFocus: null,
 };
+const width = () => MATERIALS[ed.material].widths[ed.sizeIndex];
+
+// Pencil grain: a fixed paper-tooth texture, tinted per color and laid down in canvas space,
+// so strokes look grainy and build up where they are layered.
+let grain = null;
+const grainCache = new Map();
+function grainMask() {
+  if (grain) return grain;
+  const small = document.createElement('canvas');
+  small.width = small.height = 64;
+  const sc = small.getContext('2d');
+  const img = sc.createImageData(64, 64);
+  for (let k = 0; k < img.data.length; k += 4) {
+    const r = Math.random();
+    img.data[k + 3] = r < 0.5 ? 235 : r < 0.75 ? 120 : r < 0.9 ? 40 : 0;
+  }
+  sc.putImageData(img, 0, 0);
+  grain = document.createElement('canvas');
+  grain.width = grain.height = 128; // scaled up 2x: tooth about 2 canvas pixels
+  const g = grain.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  g.drawImage(small, 0, 0, 128, 128);
+  return grain;
+}
+function pencilPaint(ctx, color) {
+  if (!grainCache.has(color)) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 128;
+    const t = tile.getContext('2d');
+    t.fillStyle = color;
+    t.fillRect(0, 0, 128, 128);
+    t.globalCompositeOperation = 'destination-in';
+    t.drawImage(grainMask(), 0, 0);
+    grainCache.set(color, tile);
+  }
+  return ctx.createPattern(grainCache.get(color), 'repeat');
+}
 
 export function initDrawing() {
   const editor = $('drawEditor');
@@ -117,19 +161,24 @@ export function initDrawing() {
     const b = e.target.closest('[data-color]');
     if (!b) return;
     ed.color = b.dataset.color;
-    setTool('pen');
+    if (ed.tool === 'eraser') setTool(ed.material);
     swatches.querySelectorAll('.swatch').forEach((s) => { s.classList.toggle('is-active', s === b); s.setAttribute('aria-pressed', String(s === b)); });
   });
   const sizes = $('drawSizes');
-  sizes.innerHTML = SIZES.map((s, k) => `
-    <button type="button" class="size${k === 1 ? ' is-active' : ''}" data-size="${s.value}" aria-label="${s.name} pen" aria-pressed="${k === 1}" title="${s.name}"><i style="--d:${Math.min(16, 3 + s.value * 1.2)}px"></i></button>`).join('');
+  sizes.innerHTML = SIZES.map((name, k) => `
+    <button type="button" class="size${k === 1 ? ' is-active' : ''}" data-size="${k}" aria-label="${name}" aria-pressed="${k === 1}" title="${name}"><i></i></button>`).join('');
   sizes.addEventListener('click', (e) => {
     const b = e.target.closest('[data-size]');
     if (!b) return;
-    ed.size = Number(b.dataset.size);
+    ed.sizeIndex = Number(b.dataset.size);
     sizes.querySelectorAll('.size').forEach((s) => { s.classList.toggle('is-active', s === b); s.setAttribute('aria-pressed', String(s === b)); });
   });
-  $('toolPen').addEventListener('click', () => setTool('pen'));
+  updateSizeDots();
+  ed.layer = $('drawLayer');
+  ed.lctx = ed.layer.getContext('2d');
+  for (const m of Object.keys(MATERIALS)) {
+    $('tool' + m[0].toUpperCase() + m.slice(1)).addEventListener('click', () => setTool(m));
+  }
   $('toolEraser').addEventListener('click', () => setTool('eraser'));
   $('drawUndo').addEventListener('click', undo);
   $('drawClear').addEventListener('click', clearAll);
@@ -173,14 +222,18 @@ export function initDrawing() {
     }
     e.preventDefault();
   });
-  const end = () => { ed.drawing = false; };
+  const end = () => {
+    if (!ed.drawing) return;
+    ed.drawing = false;
+    if (ed.tool === 'marker') commitMarker();
+  };
   c.addEventListener('pointerup', end);
   c.addEventListener('pointercancel', end);
 
   editor.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); closeEditor(); }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-    if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'e') setTool(ed.tool === 'eraser' ? 'pen' : 'eraser');
+    if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'e') setTool(ed.tool === 'eraser' ? ed.material : 'eraser');
     e.stopPropagation(); // keep book shortcuts (arrows, Z, F) out of the editor
   });
 }
@@ -191,12 +244,24 @@ function point(e) {
 }
 
 function stroke(from, ctrl, to, pressure) {
-  const ctx = ed.ctx;
-  const pr = pressure && pressure !== 0.5 ? 0.55 + pressure * 0.9 : 1; // pens get pressure, mice don't
+  const tool = ed.tool;
+  // the marker draws onto a see-through layer that is laid down when the stroke ends
+  const ctx = tool === 'marker' ? ed.lctx : ed.ctx;
+  const hasPressure = pressure && pressure !== 0.5; // pens get pressure, mice don't
+  const pr = hasPressure && tool !== 'marker' ? 0.55 + pressure * 0.9 : 1;
   ctx.save();
-  ctx.globalCompositeOperation = ed.tool === 'eraser' ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = ed.color;
-  ctx.lineWidth = (ed.tool === 'eraser' ? ed.size * 3.2 : ed.size) * SCALE * pr;
+  if (tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = MATERIALS.pen.widths[ed.sizeIndex] * 3.2 * SCALE;
+  } else {
+    ctx.lineWidth = width() * SCALE * pr;
+  }
+  if (tool === 'pencil') {
+    ctx.strokeStyle = pencilPaint(ctx, ed.color);
+    ctx.globalAlpha = hasPressure ? Math.min(1, 0.45 + pressure * 0.6) : 0.85;
+  } else {
+    ctx.strokeStyle = ed.color;
+  }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -208,11 +273,35 @@ function stroke(from, ctrl, to, pressure) {
   ed.dirty = true;
 }
 
+function commitMarker() {
+  const ctx = ed.ctx;
+  ctx.save();
+  ctx.globalAlpha = MARKER_ALPHA;
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.drawImage(ed.layer, 0, 0);
+  ctx.restore();
+  ed.lctx.clearRect(0, 0, ed.layer.width, ed.layer.height);
+}
+
 function setTool(t) {
   ed.tool = t;
-  $('toolPen').setAttribute('aria-pressed', String(t === 'pen'));
+  if (t !== 'eraser') ed.material = t;
+  for (const m of Object.keys(MATERIALS)) {
+    $('tool' + m[0].toUpperCase() + m.slice(1)).setAttribute('aria-pressed', String(t === m));
+  }
   $('toolEraser').setAttribute('aria-pressed', String(t === 'eraser'));
-  $('drawEditor').classList.toggle('is-erasing', t === 'eraser');
+  const editor = $('drawEditor');
+  editor.classList.toggle('is-erasing', t === 'eraser');
+  editor.dataset.material = ed.material;
+  updateSizeDots();
+}
+
+function updateSizeDots() {
+  const tool = ed.tool === 'eraser' ? 'pen' : ed.material;
+  document.querySelectorAll('#drawSizes .size').forEach((b, k) => {
+    b.style.setProperty('--d', `${Math.min(18, 3 + MATERIALS[tool].widths[k] * 1.1)}px`);
+    b.setAttribute('aria-label', `${SIZES[k]} ${ed.tool === 'eraser' ? 'eraser' : MATERIALS[tool].name.toLowerCase()}`);
+  });
 }
 
 function pushUndo() {
@@ -245,7 +334,7 @@ function openEditor(b) {
   ed.dirty = false;
   ed.returnFocus = document.activeElement;
   $('drawUndo').disabled = true;
-  setTool('pen');
+  setTool(ed.material); // keeps the reader's last material
 
   const editor = $('drawEditor');
   const sheet = $('drawSheet');
@@ -263,6 +352,8 @@ function openEditor(b) {
   });
   ed.canvas.width = Math.round(b.w * SCALE);
   ed.canvas.height = Math.round(b.h * SCALE);
+  ed.layer.width = ed.canvas.width;
+  ed.layer.height = ed.canvas.height;
   ed.ctx.clearRect(0, 0, ed.canvas.width, ed.canvas.height);
   const data = localStorage.getItem(storeKey(boxId(b)));
   if (data) {

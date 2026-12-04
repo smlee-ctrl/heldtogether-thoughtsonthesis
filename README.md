@@ -28,7 +28,7 @@ Section links and alt text live in `src/data.js`.
 - Each spread has its own link, e.g. `/#/24-25`, `/#/cover` or `/#/back` (links open the folder with the book already out)
 
 ## Drawing and stickers
-- Each dashed answer box (Lexicon, M–R and Weeks 1–6) has a **Draw** button. The editor has pen colors, three sizes, an eraser (`E`), undo (`⌘Z`), Clear, and **Save page as PNG**. Drawings are kept in the viewer's own browser (localStorage). With the optional backend below, they are also saved to the reader's private cloud folder.
+- Each dashed answer box (Lexicon, M–R and Weeks 1–6) has a **Draw** button. The editor has three materials (pen, pencil with a grainy paper texture, and a see-through marker that darkens where strokes overlap), eight colors, three sizes tuned to each material, an eraser (`E`), undo (`⌘Z`), Clear, and **Save page as PNG**. Drawings are kept in the viewer's own browser (localStorage). With the optional backend below, they are also saved to the reader's private cloud folder.
 - Click any character (the Character page, plus Lub, Bloom, Bop and Ember elsewhere) to peel it off as a sticker. The artwork is in `public/stickers/`.
 - Box and character positions are in `src/data.js` (`DRAW_BOXES`, `STICKERS`), measured in page points (576 × 756) from the PDF.
 
