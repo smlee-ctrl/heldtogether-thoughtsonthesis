@@ -7,7 +7,7 @@ export const PAGE_COUNT = 56; // cover + 27 spreads × 2 + back cover
 // One line of alt text per PDF page (R14). Edit freely.
 export const SPREADS = {
   1: { title: 'Cover', alt: 'Front cover: "Inspired by your emotions — Held Together [Illustration || Therapeutic Book]" with a red DOCUMENT stamp, Vol 01.' },
-  2: { title: 'Title page', alt: 'Dedication "To my loved ones, your mental health matters" and the title page: Held Together, Thoughts on Thesis, Clinical Psychologist – Seung Min Lee.' },
+  2: { title: 'Title page', alt: 'Dedication "To my loved ones, your mental health matters" and the title page: Held Together, Thoughts on Thesis, Seung Min Lee.' },
   3: { title: 'Contents', alt: '"Held Together" set vertically, facing the table of contents.' },
   4: { title: 'Character Sample Test', alt: '"Choose your Character" with an arrow pointing to six emotion characters: Puff, Lub, Ember, Drip, Bop and Bloom.' },
   5: { title: 'Thesis Statement', alt: 'Thesis Statement [Heal Together] with the heart character Lub, facing the thesis text.' },
@@ -33,8 +33,8 @@ export const SPREADS = {
   25: { title: 'Acorn Labs / Ákwa', alt: 'Acorn Labs onboarding and illustrations, facing Ákwa Hydration concept.' },
   26: { title: 'Ákwa / Myo', alt: 'Ákwa packaging and colour palette, facing Myo wearable feature concept.' },
   27: { title: 'Myo / Bibliography', alt: 'Myo body map interface, facing the Bibliography.' },
-  28: { title: "Author's Note", alt: "A blank page facing the Author's Note on a torn sheet." },
-  29: { title: 'Back cover', alt: 'Back cover: author, course details, typefaces (Clarendon Text Pro, Courier) and © 2026 Min Therapy.' },
+  28: { title: "Author's Note", alt: "The Author's Note on a torn sheet, facing the colophon: author, course details and typefaces (Clarendon Text Pro, Courier), © 2026 Min Therapy." },
+  29: { title: 'Back cover', alt: 'Back cover: "Your voice and mental health matters".' },
 };
 
 // Contents menu (R7). `pdf` = PDF page whose spread contains the section start.
