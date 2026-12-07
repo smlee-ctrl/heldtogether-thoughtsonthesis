@@ -15,7 +15,6 @@ const stage = $('stage');
 let bookEl = $('book');
 const bookFade = $('bookFade');
 const bookWrap = $('bookWrap');
-const pullBtn = $('pullBtn');
 const flap = $('flap');
 const counter = $('counter');
 const live = $('live');
@@ -208,10 +207,10 @@ function onPage(i, silent = false) {
 }
 
 // --------------------------------------------------------------------------
-// Folder open / close, and the book's pocket
+// Folder open / close. The book lies on the right inside panel whenever the folder is open.
 let state = 'closed'; // closed | opening | open | closing
-let bookOut = false;  // false: tucked in the pocket on the right inside panel
-let bookBusy = false; // sliding in or out
+let bookOut = false;  // true while the folder is open and the book is readable
+let bookBusy = false; // reserved for transitions that should block input
 
 function setState(s) {
   state = s;
@@ -227,72 +226,24 @@ function syncBook() {
   app.classList.toggle('book-moving', bookBusy);
   const reading = state === 'open' && bookOut && !bookBusy;
   bookFade.toggleAttribute('inert', !reading);
-  pullBtn.tabIndex = state === 'open' && !bookOut && !bookBusy ? 0 : -1;
 }
 
-// Book positions in folder units, relative to its reading spot over the open folder.
-const POCKET = { x: 6, y: 110 }; // tucked: the top of the cover shows above the pocket
-const LIFT = { x: 6, y: -262 };  // just clear of the pocket's top edge
-const unit = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
-const at = (p, scale = 1) => `translate(${p.x * unit()}px, ${p.y * unit()}px) scale(${scale})`;
-
-function slide(from, to, ms, easing, extra = {}) {
-  const anim = bookWrap.animate(
-    [{ transform: at(from, extra.s0 ?? 1) }, { transform: at(to, extra.s1 ?? 1) }],
-    { duration: ms, easing, fill: 'forwards' },
-  );
-  return anim.finished.then(() => anim);
-}
-
-async function takeOut({ instant = false, fromY = POCKET.y } = {}) {
-  if (state !== 'open' || bookOut || bookBusy) return;
+// Show the book, ready to read, the moment the folder is open
+function bookIn() {
+  if (bookOut) return;
   track('book_out');
-  if (instant || reduced) {
-    bookOut = true; syncBook(); onPage(current, true);
-    bookWrap.style.transform = '';
-    return;
-  }
-  bookBusy = true; syncBook();
-  playTurn(0.5);
-  bookWrap.style.transform = '';
-  bookWrap.style.zIndex = '2'; // still behind the pocket front
-  const up = await slide({ x: POCKET.x, y: fromY }, LIFT, 140 + 380 * ((fromY - LIFT.y) / (POCKET.y - LIFT.y)), 'cubic-bezier(0.3, 0, 0.3, 1)', { s1: 1.015 });
-  bookWrap.style.zIndex = '4'; // now in front of the pocket
-  const down = await slide(LIFT, { x: 0, y: 0 }, 460, 'cubic-bezier(0.2, 0.8, 0.25, 1)', { s0: 1.015 });
-  bookOut = true; bookBusy = false;
-  syncBook();
-  bookWrap.style.zIndex = '';
-  up.cancel(); down.cancel();
-  onPage(current, true);
-  $('nextBtn').focus({ preventScroll: true });
-  live.textContent = 'You took the book out. The cover is showing. Use the arrow keys to turn pages.';
+  bookOut = true; syncBook(); onPage(current, true);
 }
 
-async function putBack({ quiet = false } = {}) {
-  if (state !== 'open' || !bookOut || bookBusy) return;
+// Reset the book before the cover shuts
+async function bookAway() {
+  if (!bookOut) return;
   if (flipped) await setFlipped(false);
   closeContents();
   $('endcard').hidden = true;
   if (current !== 0) await fadeTo(0);
   history.replaceState(null, '', location.pathname);
-  if (reduced) {
-    bookOut = false; syncBook();
-  } else {
-    bookBusy = true; syncBook();
-    playTurn(0.5);
-    bookWrap.style.zIndex = '4';
-    const up = await slide({ x: 0, y: 0 }, LIFT, 420, 'cubic-bezier(0.3, 0, 0.3, 1)', { s1: 1.015 });
-    bookWrap.style.zIndex = '2'; // slips behind the pocket front
-    bookOut = false; syncBook();
-    const down = await slide(LIFT, POCKET, 520, 'cubic-bezier(0.25, 0.6, 0.3, 1)', { s0: 1.015 });
-    bookBusy = false; syncBook();
-    bookWrap.style.zIndex = '';
-    up.cancel(); down.cancel();
-  }
-  if (!quiet) {
-    pullBtn.focus({ preventScroll: true, focusVisible: false });
-    live.textContent = 'The book is back in the pocket.';
-  }
+  bookOut = false; syncBook();
 }
 
 function openFolder({ instant = false } = {}) {
@@ -303,15 +254,17 @@ function openFolder({ instant = false } = {}) {
   if (instant || reduced) {
     app.classList.add('no-anim');
     setState('open');
+    bookIn();
     requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('no-anim')));
-    live.textContent = 'Folder open. The book is in the pocket.';
+    live.textContent = 'Folder open. The cover is showing. Use the arrow keys to turn pages.';
     return Promise.resolve();
   }
   setState('opening');
   return new Promise((res) => setTimeout(() => {
     setState('open');
-    pullBtn.focus({ preventScroll: true, focusVisible: false });
-    live.textContent = 'Folder open. The book is in the pocket on the right. Click it or drag it up to take it out.';
+    bookIn();
+    $('nextBtn').focus({ preventScroll: true, focusVisible: false });
+    live.textContent = 'Folder open. The cover is showing. Use the arrow keys to turn pages.';
     res();
   }, OPEN_MS));
 }
@@ -321,7 +274,7 @@ async function closeFolder() {
   track('folder_closed');
   lastTracked = null;
   closeContents();
-  if (bookOut) await putBack({ quiet: true });
+  await bookAway();
   history.replaceState(null, '', location.pathname);
   if (reduced) {
     app.classList.add('no-anim');
@@ -336,38 +289,6 @@ async function closeFolder() {
   flap.focus({ preventScroll: true });
   live.textContent = 'Folder closed.';
 }
-
-// Click the book, or drag it up out of the pocket
-let drag = null;
-pullBtn.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || bookBusy || bookOut) return;
-  drag = { id: e.pointerId, y0: e.clientY, y: POCKET.y, moved: false };
-  pullBtn.setPointerCapture(e.pointerId);
-  pullBtn.classList.add('is-dragging');
-});
-pullBtn.addEventListener('pointermove', (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dy = (e.clientY - drag.y0) / unit();
-  if (Math.abs(e.clientY - drag.y0) > 4) drag.moved = true;
-  // follows the finger upward; a little give downward
-  drag.y = Math.max(LIFT.y, Math.min(POCKET.y + 14, POCKET.y + (dy > 0 ? dy * 0.25 : dy)));
-  bookWrap.style.transform = at({ x: POCKET.x, y: drag.y });
-});
-function endDrag(e) {
-  if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null;
-  pullBtn.classList.remove('is-dragging');
-  if (!d.moved || d.y < POCKET.y - 50) {
-    takeOut({ fromY: Math.min(POCKET.y, d.y) });
-  } else {
-    const back = bookWrap.animate([{ transform: bookWrap.style.transform }, { transform: at(POCKET) }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-    bookWrap.style.transform = '';
-    back.finished.catch(() => {});
-  }
-}
-pullBtn.addEventListener('pointerup', endDrag);
-pullBtn.addEventListener('pointercancel', endDrag);
-pullBtn.addEventListener('click', (e) => { if (e.detail === 0) takeOut(); }); // keyboard Enter/Space
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -429,7 +350,7 @@ function next() {
   if (flipped) return setFlipped(false);
   if (state === 'closed') return openFolder();
   if (state !== 'open' || bookBusy) return;
-  if (!bookOut) return takeOut();
+  if (!bookOut) return;
   if (current >= LAST) return closeFolder();
   if (reduced && !isMobile) return fadeTo(Math.min(LAST, current === 0 ? 1 : current + 2));
   flip.flipNext('bottom');
@@ -456,15 +377,12 @@ $('prevBtn').addEventListener('click', prev);
 $('closeFolderBtn').addEventListener('click', closeFolder);
 $('restartBtn').addEventListener('click', () => { $('endcard').hidden = true; goTo(0); });
 $('readAgainBtn').addEventListener('click', () => openFolder());
-$('putBackBtn').addEventListener('click', () => putBack());
 $('closeBtn').addEventListener('click', closeFolder);
-$('takeOutBtn').addEventListener('click', () => takeOut());
-$('pocketCloseBtn').addEventListener('click', closeFolder);
 
-// Open the folder and pull the book straight out (deep links, contents)
+// Open the folder straight to the book (deep links, contents)
 async function openToReading() {
   if (state === 'closed') await openFolder({ instant: true });
-  if (state === 'open' && !bookOut) await takeOut({ instant: true });
+  if (state === 'open') bookIn();
 }
 
 // --------------------------------------------------------------------------
@@ -675,7 +593,6 @@ document.addEventListener('keydown', (e) => {
       if (k === 'c') { e.preventDefault(); contents.hidden ? openContents() : closeContents(); }
       else if (k === 'z') { e.preventDefault(); openZoom(); }
       else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
-      else if (k === 'p' && state === 'open') { e.preventDefault(); bookOut ? putBack() : takeOut(); }
       else if (k === 'b' && state === 'open' && bookOut) { e.preventDefault(); toggleFlip(); }
     }
   }

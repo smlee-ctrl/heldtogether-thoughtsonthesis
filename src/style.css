@@ -188,64 +188,9 @@ button { font: inherit; color: inherit; }
 .at-start .staple-crown, .at-end .staple-crown { display: none; }
 .at-start .staple-loop, .at-end .staple-loop { display: inline; }
 .at-end .staple { transform: scaleX(-1); }
-/* tucked in the pocket, the lower staple is hidden behind it */
-#app:not(.book-out) .staple--bottom { visibility: hidden; }
-
-/* ---- kraft pocket on the right inside panel ---- */
-.pocket {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  overflow: visible; pointer-events: none;
-  z-index: 3;
-  filter: drop-shadow(0 calc(-3 * var(--u)) calc(6 * var(--u)) rgba(60, 50, 30, 0.2));
-}
-.pocket-body { fill: url(#pocketShade); }
-.pocket-lip { fill: none; stroke: rgba(125, 106, 70, 0.38); stroke-width: 2; }
-.pocket-crease { fill: none; stroke: rgba(125, 106, 70, 0.22); stroke-width: 1.5; }
-.pocket-glue { fill: none; stroke: rgba(125, 106, 70, 0.28); stroke-width: 1.5; stroke-dasharray: 6 7; }
-.pocket-slits { fill: none; stroke: rgba(91, 75, 48, 0.55); stroke-width: 2.5; stroke-linecap: round; }
-.pocket-stamp { opacity: 0.78; }
-.pocket-stamp rect { fill: none; stroke: var(--red); stroke-width: 3; }
-.pocket-stamp text { font-family: var(--mono); fill: var(--red); }
-.pocket-stamp-big { font-size: 30px; font-weight: 700; letter-spacing: 0.18em; }
-.pocket-stamp-small { font-size: 15px; letter-spacing: 0.22em; }
-
-/* Book resting in the pocket: shifted down behind the pocket front */
-.book-wrap { transform: translate(calc(6 * var(--u)), calc(110 * var(--u))); }
-.book-out .book-wrap { transform: none; z-index: 4; }
-
-.pull {
-  position: absolute;
-  left: calc(888 * var(--u)); top: calc(270 * var(--u));
-  width: calc(778 * var(--u)); height: calc(1020 * var(--u));
-  padding: 0; border: 0; background: none;
-  cursor: grab; touch-action: none;
-  z-index: 4;
-  display: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.is-open:not(.book-out):not(.book-moving) .pull { display: block; }
-.pull.is-dragging { cursor: grabbing; }
-.pull:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
-.pull-tip {
-  position: absolute; left: 50%; top: calc(-46 * var(--u));
-  transform: translateX(-50%);
-  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red);
-  white-space: nowrap;
-  animation: nudge 1.8s ease-in-out infinite;
-}
-.pull-tip::before { content: '↑ '; }
-@keyframes nudge { 50% { transform: translate(-50%, -5px); } }
-.reduced .pull-tip { animation: none; }
-
-.pocket-actions {
-  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
-  display: flex; gap: 10px; z-index: 25;
-  opacity: 0; pointer-events: none; transition: opacity 300ms;
-}
-.is-open:not(.book-out):not(.book-moving) .pocket-actions { opacity: 1; pointer-events: auto; }
-.pocket-actions .btn { white-space: nowrap; border-color: rgba(29, 28, 26, 0.25); background: rgba(251, 250, 246, 0.7); backdrop-filter: blur(4px); }
-.pocket-actions .btn:hover { border-color: var(--red); }
-#takeOutBtn { color: var(--red); border-color: var(--red); }
+/* The book lies on the right inside panel; it's hidden only once the cover is shut */
+.book-out .book-wrap { z-index: 4; }
+.is-closed .book-wrap { visibility: hidden; }
 
 /* -------------------------------------------------------------- controls -- */
 .ui { transition: opacity 400ms ease, transform 400ms ease; }
@@ -403,8 +348,6 @@ button { font: inherit; color: inherit; }
 .is-narrow .counter { min-width: 0; font-size: 11.5px; }
 .is-narrow .endcard { bottom: 112px; flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); }
 .is-narrow .hint { bottom: 70px; }
-.is-narrow #closeBtn { display: none; }
-.is-narrow .pocket-actions { bottom: 70px; }
 
 @media (prefers-reduced-motion: reduce) {
   .contents, .zoom { animation: none; }

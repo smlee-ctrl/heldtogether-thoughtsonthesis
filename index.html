@@ -20,7 +20,7 @@
             <path class="kraft" d="M1650.68,4.030c-4.290-1.330-745.190-1.560-750.260-.23-9.670,2.520-17.070,10.980-18.300,20.900-.21,1.680-.32,282.890-.25,624.900l.12,621.840,1.010,3.900c2.480,9.580,10.340,16.690,20.270,18.340,2.590.43,94,.53,374.030.41l370.600-.15,3.180-1.140c8.700-3.110,14.710-9.860,16.880-18.930,1.100-4.590,1.090-1247.240,0-1251.440-2.210-8.480-9.170-15.900-17.270-18.400Z"/>
           </svg>
 
-          <!-- The slide-bound book (filled by main.js); it starts tucked in the pocket -->
+          <!-- The slide-bound book (filled by main.js); it lies on the right inside panel -->
           <div class="book-wrap" id="bookWrap">
             <div class="book-fade" id="bookFade">
               <div class="book" id="book" aria-roledescription="book"></div>
@@ -34,35 +34,6 @@
               <svg class="book-back-staples" viewBox="0 0 760 997.5" preserveAspectRatio="none"><g class="staple-wire"><path class="staple-back" d="M754 302.5 V325.5 Q754 328.0 759 328.0 A6.2 6.2 0 1 1 759 337.0 Q754 337.0 754 339.5 V362.5"/><path class="staple-back hi" d="M754 302.5 V325.5 Q754 328.0 759 328.0 A6.2 6.2 0 1 1 759 337.0 Q754 337.0 754 339.5 V362.5"/><path class="staple-back" d="M754 635 V658 Q754 660.5 759 660.5 A6.2 6.2 0 1 1 759 669.5 Q754 669.5 754 672 V695"/><path class="staple-back hi" d="M754 635 V658 Q754 660.5 759 660.5 A6.2 6.2 0 1 1 759 669.5 Q754 669.5 754 672 V695"/></g></svg>
             </div>
           </div>
-
-          <!-- Kraft pocket on the right inside panel -->
-          <svg class="pocket" viewBox="0 0 1803 1294" aria-hidden="true">
-            <defs>
-              <linearGradient id="pocketShade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ddd0b0"/>
-                <stop offset="0.08" stop-color="#e9dec4"/>
-                <stop offset="1" stop-color="#e4d8bb"/>
-              </linearGradient>
-            </defs>
-            <!-- Designed in Figma ("Pocket / Lab pocket"); drawn in pocket units, placed on the right inside panel -->
-            <g transform="translate(880 880)">
-              <path class="pocket-body" d="M8 68 L290 56 C325 55 342 110 396 110 C450 110 467 50 502 49 L786 38 V392 Q786 410 768 410 H26 Q8 410 8 392 Z"/>
-              <path class="pocket-lip" d="M8 68 L290 56 C325 55 342 110 396 110 C450 110 467 50 502 49 L786 38"/>
-              <path class="pocket-crease" d="M8 88 L290 76 C325 75 342 130 396 130 C450 130 467 70 502 69 L786 58"/>
-              <path class="pocket-glue" d="M24 104 V394 H770 V92"/>
-              <path class="pocket-slits" d="M52 362 L86 328 M232 362 L198 328"/>
-              <g class="pocket-stamp" transform="rotate(-3 612 332)">
-                <rect x="471.5" y="292.5" width="281" height="79" rx="6"/>
-                <text class="pocket-stamp-big" x="612" y="329" text-anchor="middle">LAB REPORT</text>
-                <text class="pocket-stamp-small" x="612" y="355" text-anchor="middle">VOL. 01 · FALL 2026</text>
-              </g>
-            </g>
-          </svg>
-
-          <!-- Grab the book out of the pocket (click or drag up) -->
-          <button class="pull" id="pullBtn" type="button" aria-label="Take the book out of the pocket" tabindex="-1">
-            <span class="pull-tip" aria-hidden="true">Pull up</span>
-          </button>
 
           <!-- Folder front cover: closed silhouette on the front, left panel on the back -->
           <button class="flap" id="flap" type="button" aria-label="Open the folder: Held Together, Thoughts on Thesis, volume 01, Fall 2026. Stamped confidential.">
@@ -144,7 +115,6 @@
       <nav class="bar ui" id="bar" aria-label="Book controls">
         <div class="bar-left">
           <button class="btn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">Contents</button>
-          <button class="btn" id="putBackBtn" type="button" title="Slide the book back into the pocket (P)">Put back</button>
           <button class="btn" id="flipBtn" type="button" aria-pressed="false" title="Turn the book over (B)">Flip</button>
           <button class="btn" id="closeBtn" type="button" title="Put the book away and close the folder">Close folder</button>
         </div>
@@ -184,12 +154,6 @@
         <button class="btn" id="restartBtn" type="button">Start again</button>
         <button class="btn" type="button" data-cloud data-open-note hidden>Leave a note</button>
         <a class="btn" href="/held-together.pdf" download>Download PDF</a>
-      </div>
-
-      <!-- While the book is in the pocket -->
-      <div class="pocket-actions" id="pocketActions">
-        <button class="btn" id="takeOutBtn" type="button">Take out the book</button>
-        <button class="btn" id="pocketCloseBtn" type="button">Close folder</button>
       </div>
 
       <!-- Landing actions after finishing -->

@@ -1,6 +1,6 @@
 # Held Together Binder
 
-A web viewer for *Held Together*. You open the manila lab folder, pull the slide-bound book out of its pocket, and turn it leaf by leaf.
+A web viewer for *Held Together*. You open the manila lab folder, find the slide-bound book lying inside, and turn it leaf by leaf.
 
 ```bash
 npm install
@@ -20,8 +20,8 @@ cp "path/to/thoughts on thesis.pdf" public/held-together.pdf
 Section links and alt text live in `src/data.js`.
 
 ## Controls
-- Click the folder to open it. The book waits in the pocket on the right inside panel: click it, or drag it up, to take it out
-- **Put back** (or `P`) slides the book back into the pocket; **Close folder** puts it away and shuts the cover
+- Click the folder to open it. The book lies on the right inside panel, ready to read
+- **Close folder** puts the book back to its cover and shuts the folder
 - Click or drag a page corner, swipe, use the ← → keys, or click the side arrows
 - **Flip** (or `B`) turns the book over to show the back cover and the two loop staples on its spine
 - `C` contents · `Z` zoom · `F` present full screen · `Home` / `End`
