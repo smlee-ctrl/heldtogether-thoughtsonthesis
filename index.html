@@ -88,6 +88,7 @@
 <rect width="386" height="34" fill="white" transform="translate(48.3164 141.428) rotate(-0.6)"/>
 </clipPath>
 </defs></svg>
+                <svg class="paperclip" viewBox="-2 4 36 140" aria-hidden="true" focusable="false"><path class="wire" d="M4 20 V128 A12 12 0 0 0 28 128 V16 A9 9 0 0 0 10 16 V112 A6 6 0 0 0 22 112 V36"/><path class="shine" d="M4 20 V128 A12 12 0 0 0 28 128 V16 A9 9 0 0 0 10 16 V112 A6 6 0 0 0 22 112 V36"/></svg>
                 <img class="stamp" src="/folder/stamp-confidential.svg" alt="" draggable="false" />
               </span>
               <span class="face face-back">
@@ -112,11 +113,17 @@
       </button>
 
       <!-- Bottom bar -->
+      <div class="tray ui" id="tray" role="region" aria-label="Sticker tray" hidden>
+        <p class="tray-tip">Drag a sticker onto any page. Drag it off the page to peel it away.</p>
+        <div class="tray-items" id="trayItems"></div>
+      </div>
+
       <nav class="bar ui" id="bar" aria-label="Book controls">
         <div class="bar-left">
           <button class="btn" id="contentsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">Contents</button>
+          <button class="btn" id="stickersBtn" type="button" aria-expanded="false" aria-controls="tray" title="Stickers (S)">Stickers</button>
           <button class="btn" id="flipBtn" type="button" aria-pressed="false" title="Turn the book over (B)">Flip</button>
-          <button class="btn" id="closeBtn" type="button" title="Put the book away and close the folder">Close folder</button>
+          <button class="btn" id="closeBtn" type="button" title="Put the book away and close the folder">Close<span class="wide-only"> folder</span></button>
         </div>
         <p class="counter" id="counter" aria-live="polite">Cover</p>
         <div class="bar-right">

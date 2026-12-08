@@ -33,6 +33,7 @@ export function setReducedMotionGetter(fn) { reducedMotion = fn; }
 // Page decoration (called for every page when the book is built)
 // ==========================================================================
 export function decoratePage(el, i) {
+  renderPlaced(el, i);
   const loc = locate(i);
   if (!loc) return;
 
@@ -530,3 +531,251 @@ function closeSticker() {
 }
 
 export const stickerOpen = () => !$('stickerLayer').hidden;
+
+// ==========================================================================
+// Placed stickers: readers drag characters from the tray onto any page.
+// Saved per flip-index page on this device, in page fractions so they scale.
+// ==========================================================================
+const PLACED_KEY = 'ht-stickers-v1';
+const TRAY = Object.keys(CHARACTERS);
+const PLACED_W = 0.24; // sticker width as a share of the page width
+
+function loadPlaced() {
+  try { return JSON.parse(localStorage.getItem(PLACED_KEY)) || {}; } catch { return {}; }
+}
+function savePlaced(all) {
+  try { localStorage.setItem(PLACED_KEY, JSON.stringify(all)); } catch { /* storage full or blocked */ }
+}
+const placedOn = (i) => loadPlaced()[i] || [];
+const newId = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function placedStyle(p) {
+  return `left:${(p.x * 100).toFixed(3)}%;top:${(p.y * 100).toFixed(3)}%;width:${(p.w * 100).toFixed(3)}%;--r:${p.r}deg`;
+}
+
+/** Draw the reader's stickers onto one page element of the book. */
+function renderPlaced(el, i) {
+  el.querySelectorAll('.placed').forEach((n) => n.remove());
+  for (const p of placedOn(i)) {
+    const c = CHARACTERS[p.k];
+    if (!c) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'placed';
+    b.dataset.id = p.id;
+    b.setAttribute('style', placedStyle(p));
+    b.setAttribute('aria-label', `${c.name} sticker you placed. Arrow keys move it, Delete peels it off.`);
+    b.innerHTML = `<img src="/stickers/${p.k}.svg" alt="" draggable="false" />`;
+    shield(b);
+    b.addEventListener('pointerdown', (e) => startDrag(e, { key: p.k, from: { page: i, id: p.id }, source: b }));
+    b.addEventListener('keydown', (e) => nudgePlaced(e, i, p.id));
+    el.appendChild(b);
+  }
+}
+function refreshPage(i) {
+  document.querySelectorAll(`#book .page[data-index="${i}"]`).forEach((el) => renderPlaced(el, i));
+}
+
+/** Stickers for the zoom view. */
+export function placedOverlayFor(i) {
+  return placedOn(i).filter((p) => CHARACTERS[p.k]).map((p) =>
+    `<img class="placed zoom-placed" src="/stickers/${p.k}.svg" alt="${CHARACTERS[p.k].name} sticker" style="${placedStyle(p)}" />`).join('');
+}
+
+function updatePlaced(i, id, fn) {
+  const all = loadPlaced();
+  const list = all[i] || [];
+  const at = list.findIndex((p) => p.id === id);
+  if (at < 0) return null;
+  const out = fn(list[at]);
+  if (out) list[at] = out; else list.splice(at, 1);
+  if (list.length) all[i] = list; else delete all[i];
+  savePlaced(all);
+  refreshPage(i);
+  return out;
+}
+function addPlaced(i, p) {
+  const all = loadPlaced();
+  (all[i] ||= []).push(p);
+  savePlaced(all);
+  refreshPage(i);
+}
+
+function nudgePlaced(e, i, id) {
+  const step = e.shiftKey ? 0.05 : 0.01;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault(); e.stopPropagation();
+    updatePlaced(i, id, () => null);
+    announce('Sticker peeled off.');
+    return;
+  }
+  const m = moves[e.key];
+  if (!m) return;
+  e.preventDefault(); e.stopPropagation();
+  updatePlaced(i, id, (p) => ({ ...p, x: clamp(p.x + m[0], -0.1, 1.1 - p.w), y: clamp(p.y + m[1], -0.1, 1) }));
+  document.querySelector(`#book .page[data-index="${i}"] .placed[data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+
+function announce(msg) {
+  const live = $('live');
+  if (live) live.textContent = msg;
+}
+
+/** The book page under a screen point, if any (ignores the dragged ghost). */
+function pageAt(x, y) {
+  if (document.getElementById('app').classList.contains('book-flipped')) return null;
+  for (const n of document.elementsFromPoint(x, y)) {
+    const pg = n.closest?.('#book .page');
+    if (pg) return pg;
+  }
+  return null;
+}
+
+let drag = null;
+let allowPlace = () => true;
+
+function startDrag(e, { key, from = null, source }) {
+  if (e.button > 0 || drag) return;
+  if (!allowPlace()) return;
+  e.preventDefault();
+  const r = source.getBoundingClientRect();
+  drag = {
+    key, from, source, pointer: e.pointerId, moved: false,
+    sx: e.clientX, sy: e.clientY,
+    // where on the sticker it was grabbed, as fractions of its size
+    gx: r.width ? (e.clientX - r.left) / r.width : 0.5,
+    gy: r.height ? (e.clientY - r.top) / r.height : 0.5,
+    ghost: null, w: r.width,
+  };
+  try { source.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+  source.addEventListener('pointermove', moveDrag);
+  source.addEventListener('pointerup', endDrag);
+  source.addEventListener('pointercancel', cancelDrag);
+}
+
+function ghostWidth(pg) {
+  return pg ? pg.getBoundingClientRect().width * PLACED_W : drag.w;
+}
+
+function moveDrag(e) {
+  if (!drag || e.pointerId !== drag.pointer) return;
+  if (!drag.moved) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    drag.moved = true;
+    const g = document.createElement('img');
+    g.className = 'sticker-ghost';
+    g.src = `/stickers/${drag.key}.svg`;
+    g.alt = '';
+    document.body.appendChild(g);
+    drag.ghost = g;
+    if (drag.from) drag.source.classList.add('is-lifted');
+    document.getElementById('app').classList.add('sticker-dragging');
+  }
+  const pg = pageAt(e.clientX, e.clientY);
+  // a sticker taken off a page keeps its size; a fresh one grows to page size over a page
+  const w = drag.from ? drag.w : ghostWidth(pg);
+  const g = drag.ghost;
+  g.style.width = `${w}px`;
+  const h = g.naturalWidth ? (w * g.naturalHeight) / g.naturalWidth : w;
+  g.style.transform = `translate(${e.clientX - drag.gx * w}px, ${e.clientY - drag.gy * h}px) rotate(-4deg)`;
+  g.classList.toggle('is-off', !pg);
+}
+
+function stopListening() {
+  const s = drag.source;
+  s.removeEventListener('pointermove', moveDrag);
+  s.removeEventListener('pointerup', endDrag);
+  s.removeEventListener('pointercancel', cancelDrag);
+  try { s.releasePointerCapture(drag.pointer); } catch { /* released */ }
+  drag.ghost?.remove();
+  s.classList.remove('is-lifted');
+  document.getElementById('app').classList.remove('sticker-dragging');
+}
+function cancelDrag() {
+  if (!drag) return;
+  stopListening();
+  drag = null;
+}
+
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pointer) return;
+  const d = drag;
+  stopListening();
+  drag = null;
+  if (!d.moved) {
+    // a tap on a tray sticker drops it in the middle of the visible page
+    if (!d.from) placeCentered(d.key);
+    return;
+  }
+  const pg = pageAt(e.clientX, e.clientY);
+  if (!pg) {
+    if (d.from) {
+      updatePlaced(d.from.page, d.from.id, () => null);
+      announce(`${CHARACTERS[d.key].name} peeled off the page.`);
+    }
+    return;
+  }
+  const i = Number(pg.dataset.index);
+  const r = pg.getBoundingClientRect();
+  const w = d.from ? d.w / r.width : PLACED_W;
+  const wpx = w * r.width;
+  const ratio = d.ghost?.naturalWidth ? d.ghost.naturalHeight / d.ghost.naturalWidth : 0.8;
+  const x = (e.clientX - d.gx * wpx - r.left) / r.width;
+  const y = (e.clientY - d.gy * wpx * ratio - r.top) / r.height;
+  if (d.from) {
+    const old = placedOn(d.from.page).find((p) => p.id === d.from.id);
+    updatePlaced(d.from.page, d.from.id, () => null);
+    addPlaced(i, { ...(old || { k: d.key, r: 0 }), id: d.from.id, x, y, w });
+  } else {
+    addPlaced(i, { id: newId(), k: d.key, x, y, w, r: Math.round(Math.random() * 14 - 7) });
+    announce(`${CHARACTERS[d.key].name} stuck on the page.`);
+  }
+}
+
+function placeCentered(key) {
+  const pages = [...document.querySelectorAll('#book .page')].filter((pg) => {
+    const r = pg.getBoundingClientRect();
+    return r.width > 20 && r.right > 0 && r.left < innerWidth && getComputedStyle(pg).display !== 'none';
+  });
+  const pg = pageAt(innerWidth / 2 + 40, innerHeight / 2 - 40) || pages[pages.length - 1];
+  if (!pg) return;
+  const i = Number(pg.dataset.index);
+  const n = placedOn(i).length;
+  addPlaced(i, {
+    id: newId(), k: key, w: PLACED_W, r: Math.round(Math.random() * 14 - 7),
+    x: clamp(0.38 + ((n * 0.07) % 0.3) - 0.1, 0, 1 - PLACED_W), y: clamp(0.36 + ((n * 0.09) % 0.3) - 0.1, 0, 0.8),
+  });
+  announce(`${CHARACTERS[key].name} stuck on the page.`);
+}
+
+/** Wire the tray. `canPlace` says whether the book is open and readable. */
+export function initStickerTray({ canPlace }) {
+  allowPlace = canPlace;
+  const tray = $('tray');
+  const btn = $('stickersBtn');
+  const items = $('trayItems');
+  items.innerHTML = TRAY.map((k) => `
+    <button class="tray-item" type="button" data-key="${k}" style="--accent:${CHARACTERS[k].color}" aria-label="Stick ${CHARACTERS[k].name} on the page">
+      <img src="/stickers/${k}.svg" alt="" draggable="false" />
+      <span>${CHARACTERS[k].name}</span>
+    </button>`).join('');
+  items.querySelectorAll('.tray-item').forEach((b) => {
+    shield(b);
+    b.addEventListener('pointerdown', (e) => startDrag(e, { key: b.dataset.key, source: b.querySelector('img') }));
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); placeCentered(b.dataset.key); }
+    });
+  });
+  const setOpen = (on) => {
+    tray.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    document.getElementById('app').classList.toggle('tray-open', on);
+  };
+  btn.addEventListener('click', () => setOpen(tray.hidden));
+  tray.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btn.focus(); }
+  });
+  return { toggle: () => setOpen(tray.hidden), close: () => setOpen(false), isOpen: () => !tray.hidden };
+}

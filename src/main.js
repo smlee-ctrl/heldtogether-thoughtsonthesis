@@ -5,6 +5,7 @@ import {
 } from './data.js';
 import {
   decoratePage, initDrawing, initStickers, setReducedMotionGetter, inkOverlayFor, editorOpen, stickerOpen, paintInk,
+  initStickerTray, placedOverlayFor,
 } from './interactive.js';
 import { track, syncDrawings } from './cloud.js';
 import { initCommunity } from './community.js';
@@ -148,6 +149,8 @@ function initFlip(startPage = 0) {
   flip.on('changeState', (e) => {
     if (e.data === 'flipping') playTurn();
     app.classList.toggle('is-flipping', e.data !== 'read');
+    // a turning leaf covers the fold, so the spine staples hide until it lands
+    app.classList.toggle('page-turning', e.data === 'flipping' || e.data === 'user_fold');
   });
   onPage(flip.getCurrentPageIndex(), true);
 }
@@ -240,6 +243,7 @@ async function bookAway() {
   if (!bookOut) return;
   if (flipped) await setFlipped(false);
   closeContents();
+  tray.close();
   $('endcard').hidden = true;
   if (current !== 0) await fadeTo(0);
   history.replaceState(null, '', location.pathname);
@@ -461,7 +465,7 @@ function openZoom() {
   const spread = $('zoomSpread');
   spread.classList.remove('is-magnified');
   spread.classList.toggle('is-single', ids.length === 1);
-  spread.innerHTML = ids.map((i) => `<div class="zoom-page"><img src="${src(i)}" alt="${pageAlt(i).replaceAll('"', '&quot;')}" />${inkOverlayFor(i)}</div>`).join('');
+  spread.innerHTML = ids.map((i) => `<div class="zoom-page"><img src="${src(i)}" alt="${pageAlt(i).replaceAll('"', '&quot;')}" />${inkOverlayFor(i)}${placedOverlayFor(i)}</div>`).join('');
   $('zoomTitle').textContent = `${SPREADS[indexToPdf(current)].title} · ${spreadLabel(current)}`;
   zoom.hidden = false;
   app.classList.add('zoom-open');
@@ -592,6 +596,7 @@ document.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       if (k === 'c') { e.preventDefault(); contents.hidden ? openContents() : closeContents(); }
       else if (k === 'z') { e.preventDefault(); openZoom(); }
+      else if (k === 's' && state === 'open' && bookOut) { e.preventDefault(); tray.toggle(); }
       else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
       else if (k === 'b' && state === 'open' && bookOut) { e.preventDefault(); toggleFlip(); }
     }
@@ -605,7 +610,7 @@ function wake() {
   app.classList.remove('is-idle');
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (state === 'open' && bookOut && contents.hidden && zoom.hidden && !editorOpen() && !stickerOpen() && !app.matches(':has(.ui:hover, .ui:focus-visible)')) {
+    if (state === 'open' && bookOut && contents.hidden && zoom.hidden && !editorOpen() && !stickerOpen() && !tray.isOpen() && !app.matches(':has(.ui:hover, .ui:focus-visible)')) {
       app.classList.add('is-idle');
     }
   }, 3000);
@@ -631,6 +636,7 @@ initCommunity();
 // Returning readers get drawings saved on their other visits (no sign-in is created here).
 syncDrawings(DRAW_BOXES.map((b) => `${b.pdf}${b.side}`), (id) => paintInk(id));
 initStickers();
+const tray = initStickerTray({ canPlace: () => state === 'open' && bookOut && !flipped && !bookBusy });
 renderContents();
 syncSound();
 syncMotion();
